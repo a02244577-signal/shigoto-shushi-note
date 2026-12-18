@@ -1,0 +1,1164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7f4">
+<meta name="description" content="しごと収支ノートは、売上・手数料・経費・入金状況をブラウザ内で管理できる無料の収支管理ツールです。アカウント登録不要。JSONバックアップに対応。">
+<title>しごと収支ノート v1.1.31 | 無料のローカル収支管理</title>
+<style>
+:root{--bg:#f5f6f3;--panel:#fff;--ink:#202720;--muted:#758075;--line:#e6eae3;--accent:#315d48;--accent2:#e8f0e9;--red:#b84e43;--amber:#9a6b25;--shadow:0 8px 28px rgba(32,39,32,.055)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #315d48;outline-offset:2px}.shell{max-width:1160px;margin:auto;padding:28px 22px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand strong{display:block;font-size:18px;letter-spacing:-.4px}.brand small{color:var(--muted);font-size:12px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.danger{color:var(--red)}.btn:hover{filter:brightness(.97)}
+h1{font-size:27px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 23px;font-size:14px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric{padding:17px 18px}.metric .label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:25px;font-weight:750;letter-spacing:-.8px;margin-top:7px}.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:15px}.panel{padding:18px;margin-bottom:15px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel h2{font-size:15px;margin:0}.panel-head small{color:var(--muted)}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.field,select,textarea{border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0}.filters input{max-width:none}#searchFilter{flex:1 1 210px;min-width:180px}#monthFilter{min-width:125px}#typeFilter,#paymentFilter,#sortFilter{min-width:105px}#clearFilters{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-size:11px;font-weight:650;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #eff1ed}tr:last-child td{border-bottom:0}.amount{text-align:right;font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}.pill{display:inline-block;border-radius:99px;padding:3px 8px;background:#f0f2ef;color:#657065;font-size:11px;font-weight:650}.pill.paid{background:#e8f2e9;color:#376746}.pill.pending{background:#fbf1df;color:#93651e}.pill.expense{background:#f8e9e7;color:#a24a40}.empty{text-align:center;color:var(--muted);padding:32px 8px}
+.barlist{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:66px 1fr 82px;gap:9px;align-items:center;font-size:12px}.bartrack{height:8px;background:#edf0eb;border-radius:20px;overflow:hidden}.barfill{height:100%;background:#64866c;border-radius:20px}.barfill.negative{background:var(--red)}.barvalue{text-align:right;font-variant-numeric:tabular-nums;color:#536053}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quick .btn{padding:13px}
+.note{font-size:12px;color:var(--muted);line-height:1.65}
+dialog{border:0;border-radius:16px;padding:0;width:min(540px,calc(100% - 28px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 24px 90px #15201544}dialog::backdrop{background:#17201766}.modal{padding:22px}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.modal-head h2{font-size:18px;margin:0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formfield{display:grid;gap:5px}.formfield.full{grid-column:1/-1}.formfield label{font-size:12px;font-weight:700;color:#566156}.formfield input,.formfield select,.formfield textarea{width:100%}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin:0 0 17px}.tab{border:0;background:none;padding:9px 12px;color:var(--muted);font-size:13px;font-weight:700;border-bottom:2px solid transparent}.tab.active{color:var(--accent);border-color:var(--accent)}
+
+.annual-section{margin:0 0 16px}.annual-toolbar{display:flex;align-items:center;gap:10px}.annual-toolbar label{font-size:12px;color:var(--muted);font-weight:650}.annual-toolbar select{min-width:110px}
+.analysis-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}.analysis-metric{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fbfcfa;min-width:0}.analysis-metric .label{font-size:11px;color:var(--muted);font-weight:700}.analysis-metric .value{font-size:21px;font-weight:750;letter-spacing:-.5px;margin-top:5px;overflow-wrap:anywhere}.analysis-metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.analysis-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:14px}.analysis-subpanel{border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}.analysis-subpanel h3{font-size:13px;margin:0 0 12px}.comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}.comparison-card{background:var(--accent2);border-radius:10px;padding:12px}.comparison-card .label{font-size:11px;color:var(--muted);font-weight:700}.comparison-card strong{display:block;font-size:18px;margin-top:4px}.comparison-card small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.month-compare{display:grid;gap:9px}.month-compare-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;align-items:center}.month-name{font-size:11px;color:var(--muted);font-weight:700}.series-lines{display:grid;gap:4px;min-width:0}.series-line{display:grid;grid-template-columns:34px minmax(0,1fr) 80px;gap:6px;align-items:center;font-size:10px}.series-name{color:var(--muted)}.series-track{height:7px;border-radius:20px;background:#edf0eb;overflow:hidden}.series-fill{height:100%;border-radius:20px;background:#64866c}.series-fill.fee-fill{background:#c28a69}.series-fill.expense-fill{background:#b9786e}.series-value{text-align:right;font-variant-numeric:tabular-nums;color:#536053;white-space:nowrap}
+.source-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}.source-toolbar label{font-size:11px;color:var(--muted);font-weight:650}.source-toolbar select{flex:1;min-width:0}.source-trend{display:grid;gap:8px}.source-month{display:grid;grid-template-columns:34px minmax(0,1fr) 80px;gap:8px;align-items:center;font-size:11px}.source-month .bartrack{height:8px}.source-table-wrap{overflow-x:auto;margin-top:14px}.source-table{min-width:390px;font-size:11px}.source-table th,.source-table td{padding:8px 6px}.source-table .amount{text-align:right}.analysis-empty{color:var(--muted);font-size:12px;padding:14px 4px;text-align:center}
+@media(max-width:820px){.analysis-grid{grid-template-columns:1fr}.analysis-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.annual-toolbar{align-items:flex-start;flex-direction:column}.analysis-metric{padding:11px}.analysis-metric .value{font-size:18px}.analysis-subpanel{padding:11px}.series-line{grid-template-columns:30px minmax(0,1fr) 70px}.comparison-card strong{font-size:16px}}
+
+.data-warning{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;margin:0 0 18px;background:#fbefed;border:1px solid #e9c9c4;border-radius:11px}.data-warning strong{display:block;font-size:13px;color:#963f36}.data-warning small{display:block;color:#79554f;font-size:11px;margin-top:2px}.data-warning .btn{white-space:nowrap}.backup-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;margin:0 0 18px;background:#edf4ee;border:1px solid #d8e6da;border-radius:11px}.backup-notice.due{background:#fbf1df;border-color:#efdfbd}.backup-notice strong{display:block;font-size:13px}.backup-notice small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.backup-notice .btn{white-space:nowrap}.first-use{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px;margin:0 0 16px;background:#fff;border:1px dashed #bdcbbd;border-radius:12px}.first-use strong{display:block;font-size:14px}.first-use p{font-size:12px;color:var(--muted);margin:4px 0 0}.first-use-actions{display:flex;gap:8px;flex-wrap:wrap}.form-error{grid-column:1/-1;color:var(--red);font-size:12px;margin:0;padding:9px 11px;background:#fbefed;border-radius:8px}.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.category-column{border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}.category-column h3{font-size:13px;margin:0 0 10px}.category-list{display:grid;gap:7px;min-height:35px}.category-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:#f6f8f5;border-radius:8px;font-size:12px;overflow-wrap:anywhere}.category-item button{flex:0 0 auto;border:0;background:transparent;color:var(--red);font-size:12px;padding:3px 5px}.category-add{display:flex;gap:6px;margin-top:10px}.category-add input{flex:1;min-width:0;width:100%}.category-add .btn{white-space:nowrap}.dialog-note{font-size:11px;color:var(--muted);margin:12px 0 0}.no-results-action{margin-top:8px}.pagination{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 0 2px}.pagination small{color:var(--muted);font-size:12px;min-width:125px;text-align:center}.pagination .btn:disabled{opacity:.4;cursor:not-allowed}.health-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.health-check-item{border:1px solid var(--line);border-radius:9px;padding:10px 11px;min-width:0;background:#fafbf9}.health-check-item strong{display:block;font-size:12px}.health-check-item small{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}.health-check-item[data-status="pass"]{border-color:#d5e5d8;background:#f3f8f3}.health-check-item[data-status="fail"]{border-color:#e9c9c4;background:#fcf3f1}.health-check-item[data-status="warn"]{border-color:#efdfbd;background:#fdf8ed}.health-check-item[data-status="info"]{border-color:#d8e2ee;background:#f4f7fb}.health-actions{display:flex;gap:7px;flex-wrap:wrap}.layout>div,.layout>aside{min-width:0}.hidden{display:none!important}.footer{margin-top:18px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:820px){.metrics{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.shell{padding:20px 14px 45px}}
+@media(max-width:480px){header{align-items:flex-start}.header-actions{justify-content:flex-end}.header-actions .btn{padding:8px;font-size:12px}.metric{padding:14px}.metric .value{font-size:21px}.formgrid{grid-template-columns:1fr}.formfield.full{grid-column:auto}.table-wrap{overflow-x:auto}table{min-width:570px}.filters{display:grid;grid-template-columns:1fr 1fr}.filters #searchFilter,.filters #clearFilters{grid-column:1/-1}.filters select,.filters .btn{width:100%}.backup-notice,.data-warning,.first-use{align-items:flex-start;flex-direction:column}.first-use-actions{width:100%}.first-use-actions .btn{flex:1}.category-grid{grid-template-columns:1fr}.category-add{flex-wrap:wrap}.category-add input{flex-basis:100%}.health-results{grid-template-columns:1fr}.health-actions{width:100%}.health-actions .btn{flex:1}}
+
+/* v1.1.22 — transaction-entry and category-management refresh */
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#entryDialog.entry-dialog{width:min(760px,calc(100% - 28px));max-height:min(92vh,900px);max-height:min(92dvh,900px);border:1px solid #e1e8df;border-radius:20px;background:#fbfcfa;box-shadow:0 28px 100px rgba(20,38,25,.24)}
+#entryDialog.entry-dialog::backdrop{background:rgba(20,31,23,.48);backdrop-filter:blur(3px)}
+.entry-modal{padding:0;display:flex;flex-direction:column;min-height:0}
+.entry-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:25px 28px 20px;background:linear-gradient(135deg,#f0f5ef 0%,#fbfcfa 76%);border-bottom:1px solid #e7ece5}
+.entry-title-copy{min-width:0}.entry-kicker{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.13em;color:#64806b;font-weight:800;margin-bottom:6px}.entry-kicker-mark{width:7px;height:7px;border-radius:50%;background:#64866c;box-shadow:0 0 0 4px #e0ebe1}
+.entry-modal-head h2{font-size:23px;line-height:1.25;letter-spacing:-.5px;margin:0;color:#202b22}.entry-modal-head p{font-size:12px;color:#758075;margin:6px 0 0;line-height:1.55}
+.entry-modal-head .x{background:#e8eee7;color:#435a47}
+.dialog-close-button{flex:0 0 auto;min-width:76px;min-height:36px;padding:7px 12px;border:1px solid #dce5da;border-radius:9px;background:#fff;color:#526653;font-size:12px;font-weight:700;line-height:1;cursor:pointer;transition:background .15s,border-color .15s}.dialog-close-button:hover{background:#edf4ed;border-color:#b9cbb9}.dialog-close-button:focus-visible{outline:2px solid #64866c;outline-offset:2px}
+.entry-body{padding:21px 28px 22px;display:grid;gap:19px;min-width:0}
+.entry-section{min-width:0}.entry-section-heading{display:flex;align-items:center;gap:10px;margin:0 0 11px}.entry-section-number{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;background:#eaf1e9;color:#45664d;font-size:11px;font-weight:800;flex:0 0 auto}.entry-section-heading strong{display:block;font-size:13px;color:#263229}.entry-section-heading small{display:block;font-size:11px;color:#8a9489;margin-top:1px}
+.kind-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kind-option{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;border:1px solid #e0e7df;border-radius:13px;background:#fff;padding:13px 14px;color:#364337;transition:border-color .15s,background .15s,box-shadow .15s}.kind-option:hover{border-color:#a7bba8;background:#fbfdfb}.kind-option[aria-pressed="true"]{border-color:#66866d;background:#edf4ee;box-shadow:inset 0 0 0 1px #66866d}.kind-option-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#edf2ec;color:#527158;font-size:20px;font-weight:700;flex:0 0 auto}.kind-option[data-kind-choice="expense"] .kind-option-icon{background:#f8eeea;color:#a96555}.kind-option[aria-pressed="true"][data-kind-choice="expense"]{border-color:#bf897c;background:#fbf3f0;box-shadow:inset 0 0 0 1px #bf897c}.kind-option-copy{min-width:0;display:grid;gap:2px}.kind-option-copy strong{font-size:14px}.kind-option-copy small{font-size:11px;color:#7d897e;line-height:1.4}.kind-option-check{margin-left:auto;width:19px;height:19px;border-radius:50%;border:1px solid #c9d3c8;display:grid;place-items:center;color:transparent;font-size:11px;flex:0 0 auto}.kind-option[aria-pressed="true"] .kind-option-check{background:#416b4c;border-color:#416b4c;color:white}
+.entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 14px}
+.source-combobox{position:relative;min-width:0}
+.source-combobox input{padding-right:48px!important}
+.source-combobox-toggle{position:absolute;right:6px;top:6px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#718071;cursor:pointer;transition:background .15s,color .15s}
+.source-combobox-toggle:hover,.source-combobox-toggle[aria-expanded="true"]{background:#edf3ec;color:#315d48}
+.source-combobox-toggle:focus-visible{outline:2px solid #64866c;outline-offset:1px}
+.source-combobox-toggle svg{width:16px;height:16px;transition:transform .15s}
+.source-combobox-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.source-combobox-list{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;display:grid;gap:3px;padding:6px;border:1px solid #dfe6de;border-radius:11px;background:#fff;box-shadow:0 12px 28px rgba(32,48,32,.14);max-height:220px;overflow-y:auto;overscroll-behavior:contain}
+.source-combobox-list[hidden]{display:none}
+.source-combobox-option{display:flex;align-items:center;width:100%;min-height:39px;text-align:left;border:0;border-radius:7px;background:#fff;color:#2f3b31;padding:9px 11px;font-size:13px;cursor:pointer}
+.source-combobox-option:hover,.source-combobox-option[aria-selected="true"]{background:#edf4ee;color:#315d48}
+.source-combobox-empty{padding:10px 11px;font-size:11px;color:#7f8b80;line-height:1.5}
+.entry-field{display:grid;gap:6px;min-width:0}.entry-field.full{grid-column:1/-1}.entry-field label{font-size:11px;font-weight:750;color:#59675b;letter-spacing:.01em}.entry-field input,.entry-field select,.entry-field textarea{width:100%;min-width:0;min-height:44px;border:1px solid #dfe6de;border-radius:10px;background:#fff;padding:10px 12px;color:#253027;font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}.entry-field textarea{min-height:78px;resize:vertical;line-height:1.5}.entry-field input:focus,.entry-field select:focus,.entry-field textarea:focus{border-color:#64866c;box-shadow:0 0 0 3px rgba(100,134,108,.13);background:#fff}
+.entry-field input::placeholder,.entry-field textarea::placeholder{color:#a4ada3}.field-help{font-size:10px;color:#8a9489;line-height:1.45}.entry-field .amount-input-wrap{position:relative}.amount-input-wrap .currency-prefix{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:18px;color:#829083;font-weight:700;pointer-events:none}.amount-input-wrap input{height:64px;padding:9px 14px 9px 42px;font-size:27px;line-height:1;font-weight:800;letter-spacing:-.7px;font-variant-numeric:tabular-nums}.amount-input-wrap input::placeholder{font-size:22px;font-weight:600;color:#bac2b8}
+.payment-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.payment-choice{min-height:43px;border:1px solid #e0e7df;border-radius:10px;background:#fff;color:#687469;font-size:13px;font-weight:700}.payment-choice:hover{border-color:#a7bba8}.payment-choice[aria-pressed="true"][data-payment-choice="pending"]{border-color:#d9bd82;background:#fcf6e9;color:#916b2e;box-shadow:inset 0 0 0 1px #d9bd82}.payment-choice[aria-pressed="true"][data-payment-choice="paid"]{border-color:#8eae91;background:#edf5ed;color:#3f7049;box-shadow:inset 0 0 0 1px #8eae91}
+.entry-preview{border:1px solid #dfe8dd;border-radius:13px;background:linear-gradient(135deg,#f0f5ef,#f8faf7);padding:13px 15px 14px;min-width:0}.entry-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}.entry-preview-title{display:grid;gap:1px}.entry-preview-title small{font-size:9px;color:#78907b;font-weight:800;letter-spacing:.12em}.entry-preview-title strong{font-size:12px;color:#3e5542}.preview-status{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:99px;background:#fbf3e3;color:#8e6a32;font-size:10px;font-weight:750}.preview-status[data-kind="expense"]{background:#f8ece8;color:#9e6659}.preview-status[data-payment="paid"]{background:#e4f0e5;color:#3f7049}.entry-preview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.entry-preview-cell{padding:9px 10px;border-radius:9px;background:rgba(255,255,255,.78);border:1px solid rgba(220,230,218,.8);min-width:0}.entry-preview-cell small{display:block;font-size:10px;color:#829083}.entry-preview-cell strong{display:block;font-size:16px;color:#26372a;margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.entry-preview-cell.primary-result{background:#fff;border-color:#cbdcc9}.entry-preview-cell.primary-result strong{color:#315d48}.entry-preview-note{font-size:10px;color:#829083;margin:8px 1px 0;line-height:1.45}
+.entry-modal-foot{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px max(14px,env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e6ebe4;backdrop-filter:blur(8px)}.entry-foot-note{font-size:10px;color:#879287;line-height:1.4}.entry-foot-actions{display:flex;gap:8px;flex:0 0 auto}.entry-modal-foot .btn{min-width:100px;min-height:42px;border-radius:10px}.entry-modal-foot .btn.primary{min-width:145px;box-shadow:0 4px 10px rgba(49,93,72,.15)}.entry-modal-foot .btn.primary:before{content:'✓';margin-right:7px;font-weight:800}
+.entry-modal .form-error{margin:0;border:1px solid #efd0cb;background:#fff5f3;border-radius:10px;padding:11px 13px}
+#categoryDialog.category-dialog{width:min(760px,calc(100% - 28px));max-height:min(90vh,780px);max-height:min(90dvh,780px);border:1px solid #e1e8df;border-radius:19px;background:#fbfcfa;box-shadow:0 28px 100px rgba(20,38,25,.24)}
+#categoryDialog.category-dialog::backdrop{background:rgba(20,31,23,.48);backdrop-filter:blur(3px)}
+.category-modal{padding:0}.category-modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:23px 25px 18px;background:linear-gradient(135deg,#f0f5ef,#fbfcfa);border-bottom:1px solid #e7ece5}.category-modal-head h2{font-size:20px;margin:0;letter-spacing:-.3px}.category-modal-head p{font-size:12px;color:#7d897e;margin:5px 0 0}.category-modal-head .x{background:#e8eee7;color:#435a47}.category-modal-body{padding:19px 25px 8px}.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.category-column{border:1px solid #e1e8df;border-radius:13px;padding:15px;background:#fff;min-width:0}.category-column-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}.category-column-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#edf4ee;color:#4d7254;font-weight:800}.category-column.expense-column .category-column-icon{background:#f8eeea;color:#a96555}.category-column-head h3{font-size:13px;margin:0;color:#2d392f}.category-column-head p{font-size:10px;color:#8a9489;margin:2px 0 0}.category-count{margin-left:auto;background:#f1f4f0;color:#718071;border-radius:99px;padding:3px 8px;font-size:10px;font-weight:750}.category-list{display:grid;gap:7px;min-height:35px;max-height:220px;overflow:auto;padding-right:2px}.category-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#f7f9f6;border:1px solid #eef1ec;border-radius:9px;font-size:12px;overflow-wrap:anywhere}.category-item span{min-width:0}.category-item button{flex:0 0 auto;border:1px solid transparent;background:#fff;color:#ad5e52;border-radius:7px;font-size:11px;font-weight:700;padding:4px 8px}.category-item button:hover{background:#fbefed;border-color:#efd8d3}.category-add{display:flex;gap:7px;margin-top:11px}.category-add input{flex:1;min-width:0;width:100%;border:1px solid #dfe6de;border-radius:9px;padding:9px 10px;font-size:12px}.category-add .btn{white-space:nowrap;font-size:12px}.category-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 25px 20px}.category-modal-foot .dialog-note{font-size:10px;color:#879287;margin:0;max-width:480px;line-height:1.5}.category-modal-foot .dialog-note{max-width:none}
+/* v1.1.26 — separate saved suggestions from recent history; declutter filters */
+/* v1.1.27 — diagnostics remain available when category storage is malformed */
+/* v1.1.28 — unify dialog close controls and clarify expense/entry terminology */
+/* v1.1.29 — remove icon close controls; use one consistent text close action */
+/* v1.1.31 — public free edition rebrand and release identity */
+.history-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-bottom:13px}
+.history-search-wrap{position:relative;min-width:0}
+.history-search-wrap>svg{position:absolute;left:13px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:#849184;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.history-search-wrap input{width:100%;height:44px;padding:10px 13px 10px 40px;border:1px solid #dfe6de;border-radius:10px;background:#fff;font-size:13px}
+.history-filter-panel{border:1px solid #e5eae3;border-radius:10px;background:#fafbf9}
+.history-filter-panel>summary{display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;list-style:none;cursor:pointer;color:#536254;font-size:12px;font-weight:700;user-select:none}
+.history-filter-panel>summary::-webkit-details-marker{display:none}
+.history-filter-panel>summary:after{content:'⌄';margin-left:auto;color:#819081;font-size:17px;transition:transform .15s}
+.history-filter-panel[open]>summary:after{transform:rotate(180deg)}
+.filter-summary-icon{font-size:15px;color:#66806a}.filter-active-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#e9f0e8;color:#416648;font-size:10px;font-weight:800}
+.history-filter-body{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 12px 11px}
+.history-filter-field{display:grid;gap:4px;min-width:0}.history-filter-field>span{font-size:10px;color:#859084;font-weight:700}.history-filter-field select{width:100%;min-width:0;height:38px;padding:7px 8px;border:1px solid #e1e7df;border-radius:8px;background:#fff;font-size:11px}
+.history-filter-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-top:1px solid #edf0eb}.history-filter-foot small{font-size:10px;color:#879287}.history-filter-foot .btn{padding:6px 9px;font-size:10px}
+.combo-group-label{padding:7px 10px 4px;color:#8a9589;font-size:10px;font-weight:800;letter-spacing:.03em}
+.combo-group-label+.source-combobox-option{margin-top:0}
+.description-combobox input{padding-right:48px!important}
+.candidate-management-section+.candidate-management-section{margin-top:17px;padding-top:16px;border-top:1px solid #e8ede6}
+.candidate-management-heading{display:flex;align-items:baseline;gap:9px;margin:0 1px 10px}.candidate-management-heading h3{margin:0;color:#39483b;font-size:13px}.candidate-management-heading p{margin:0;color:#8a9489;font-size:10px;line-height:1.5}
+#categoryDialog.category-dialog{width:min(900px,calc(100% - 28px));max-height:min(92vh,900px);max-height:min(92dvh,900px)}
+.category-list{max-height:170px}
+@media(max-width:760px){.history-filter-body{grid-template-columns:repeat(2,minmax(0,1fr))}.candidate-management-heading{display:block}.candidate-management-heading p{margin-top:3px}}
+@media(max-width:620px){#entryDialog.entry-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}.entry-modal-head{padding:19px 18px 15px}.entry-modal-head h2{font-size:20px}.entry-body{padding:16px 18px 18px;gap:16px}.entry-fields{gap:11px}.entry-field.full{grid-column:1/-1}.entry-modal-foot{padding:11px 18px max(11px,env(safe-area-inset-bottom));align-items:flex-end}.entry-foot-note{max-width:120px}.entry-modal-foot .btn{min-width:82px;padding:9px 10px}.entry-modal-foot .btn.primary{min-width:126px}.entry-preview-grid{gap:6px}.entry-preview-cell{padding:8px}.entry-preview-cell strong{font-size:14px}#categoryDialog.category-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:16px}.category-modal-head{padding:18px 18px 15px}.category-modal-body{padding:14px 18px 6px}.category-modal-foot{padding:11px 18px 16px;align-items:flex-end}.category-grid{gap:9px}.category-column{padding:11px}.category-column-head{gap:7px}.category-column-icon{width:29px;height:29px}.category-count{padding:2px 6px}.category-add{flex-direction:column}.category-add .btn{width:100%}}
+@media(max-width:420px){.entry-kind-section .kind-switch{gap:7px}.kind-option{padding:10px 9px;gap:8px}.kind-option-icon{width:30px;height:30px;border-radius:9px}.kind-option-copy strong{font-size:12px}.kind-option-copy small{font-size:9px}.entry-fields{grid-template-columns:1fr}.entry-field.full{grid-column:auto}.entry-preview-cell small{font-size:9px}.entry-preview-cell strong{font-size:12px}.entry-foot-note{display:none}.entry-modal-foot{justify-content:flex-end}.category-grid{grid-template-columns:1fr}.category-list{max-height:160px}.category-column-head h3{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.kind-option,.entry-field input,.entry-field select,.entry-field textarea{transition:none}}
+
+
+/* Desktop entry layout: form and live calculation stay visible together. */
+#entryDialog.entry-dialog{width:min(900px,calc(100% - 32px))}
+.entry-body{grid-template-columns:minmax(0,1fr) 238px;grid-template-areas:"kind preview" "details preview" "error error";align-items:start;column-gap:20px;row-gap:17px}
+.entry-kind-section{grid-area:kind}.entry-details-section{grid-area:details}.entry-preview{grid-area:preview;position:sticky;top:8px;align-self:start;margin-top:0;padding:14px 13px}
+.entry-preview-head{align-items:flex-start;flex-direction:column;margin-bottom:12px}.entry-preview-grid{grid-template-columns:1fr;gap:7px}.entry-preview-cell{padding:10px 11px}.entry-preview-cell.primary-result{padding:12px 11px}.entry-preview-cell.primary-result strong{font-size:20px}.entry-preview-note{line-height:1.55;margin-top:10px}
+.entry-body>.form-error{grid-area:error}
+@media(max-width:760px){
+ #entryDialog.entry-dialog{width:calc(100% - 16px)}
+ .entry-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"kind" "details" "preview" "error";row-gap:16px}
+ .entry-preview{position:static}.entry-preview-head{flex-direction:row;align-items:center}.entry-preview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="mark">仕</div><div><strong>しごと収支ノート</strong><small>個人の仕事を、ひとつの台帳に。</small></div></div>
+  <div class="header-actions">
+    <button class="btn" id="exportCsv" title="表計算ソフト向けの出力です。しごと収支ノートへの復元にはJSONバックアップを使用してください。">CSV出力</button>
+    <button class="btn" id="exportJson">バックアップ</button>
+    <button class="btn" id="importJson">復元</button>
+    <button class="btn" id="manageCategories">カテゴリ管理</button>
+    <input id="fileInput" type="file" accept="application/json,.json" class="hidden">
+    <button class="btn primary" id="addSale">＋ 取引を追加</button>
+  </div>
+</header>
+<main>
+  <section class="backup-notice" id="backupNotice" aria-live="polite">
+    <div><strong id="backupNoticeTitle">JSONバックアップがまだありません</strong><small id="backupNoticeText">データ保護のため、定期的にバックアップを保存してください。</small></div>
+    <button class="btn" id="backupNow" type="button">バックアップする</button>
+  </section>
+  <section class="data-warning hidden" id="dataWarning" role="alert" aria-live="assertive">
+    <div><strong id="dataWarningTitle">保存データの確認が必要です</strong><small id="dataWarningText">元の保存データを保護しています。バックアップから復元してください。</small></div>
+    <div class="header-actions"><button class="btn" id="reloadAfterConflict" type="button" hidden>最新データを読み直す</button><button class="btn" id="downloadRecovery" type="button">取引データ原本を保存</button><button class="btn" id="downloadCategoryRecovery" type="button">カテゴリ原本を保存</button></div>
+  </section>
+  <section class="panel" id="storageHealthPanel" aria-labelledby="storageHealthHeading">
+    <div class="panel-head">
+      <div><h2 id="storageHealthHeading">保存状態のセルフチェック</h2><small>取引の内容を表示・変更せず、保存領域とデータ形式を確認します。</small></div>
+      <div class="health-actions"><button class="btn" id="runHealthCheck" type="button">状態を確認</button><button class="btn" id="downloadHealthReport" type="button" disabled>診断レポートを保存</button></div>
+    </div>
+    <p class="note" id="healthSummary">まだ診断していません。「状態を確認」を押すと、少量の一時データを書き込み・削除して保存領域を確認します。取引やカテゴリの内容は変更しません。</p>
+    <div class="health-results" id="healthResults" aria-live="polite"><div class="health-check-item" data-status="info"><strong>診断待ち</strong><small>必要なときに実行してください。</small></div></div>
+  </section>
+  <section class="first-use hidden" id="firstUseNotice">
+    <div><strong>しごと収支ノートへようこそ</strong><p id="firstUseText">最初の取引を登録すると、収支・月別推移・年間分析がここに表示されます。</p></div>
+    <div class="first-use-actions"><button class="btn hidden" id="firstRestore" type="button">以前のバックアップを復元</button><button class="btn primary" id="firstAdd" type="button">最初の取引を登録</button></div>
+  </section>
+  <h1>ダッシュボード</h1>
+  <p class="sub" id="periodLabel">今月の収支状況</p>
+  <section class="metrics">
+    <div class="metric"><div class="label">今月の売上</div><div class="value" id="mSales">¥0</div><div class="hint">手数料控除前</div></div>
+    <div class="metric"><div class="label">手数料・経費</div><div class="value" id="mCosts">¥0</div><div class="hint">登録済みの費用合計</div></div>
+    <div class="metric"><div class="label">差引収益</div><div class="value" id="mNet">¥0</div><div class="hint">売上 − 手数料 − 経費</div></div>
+    <div class="metric"><div class="label">未入金</div><div class="value" id="mPending">¥0</div><div class="hint">手数料控除後の入金待ち見込額</div></div>
+  </section>
+  <section class="panel annual-section" aria-labelledby="annualHeading">
+    <div class="panel-head">
+      <div><h2 id="annualHeading">年間分析</h2><small>選択した年の売上・費用・収益を集計</small></div>
+      <div class="annual-toolbar"><label for="yearFilter">集計年</label><select id="yearFilter" aria-label="年間分析の対象年"></select></div>
+    </div>
+    <div class="analysis-metrics">
+      <div class="analysis-metric"><div class="label">年間売上</div><div class="value" id="annualSales">¥0</div><div class="hint">手数料控除前</div></div>
+      <div class="analysis-metric"><div class="label">年間手数料</div><div class="value" id="annualFees">¥0</div><div class="hint" id="annualFeeRate">手数料率 0.0%</div></div>
+      <div class="analysis-metric"><div class="label">年間経費</div><div class="value" id="annualExpenses">¥0</div><div class="hint">手数料を除く経費</div></div>
+      <div class="analysis-metric"><div class="label">年間純利益</div><div class="value" id="annualNet">¥0</div><div class="hint">売上 − 手数料 − 経費</div></div>
+    </div>
+    <div class="comparison" aria-live="polite">
+      <div class="comparison-card"><div class="label">前年との売上比較</div><strong id="salesYoY">比較データなし</strong><small id="salesYoYDetail">前年の取引が登録されると比較できます</small></div>
+      <div class="comparison-card"><div class="label">前年との純利益比較</div><strong id="netYoY">比較データなし</strong><small id="netYoYDetail">前年の取引が登録されると比較できます</small></div>
+    </div>
+    <div class="analysis-grid">
+      <section class="analysis-subpanel">
+        <h3>月別売上・手数料・経費比較</h3>
+        <div class="month-compare" id="annualMonthlyCompare"></div>
+      </section>
+      <section class="analysis-subpanel">
+        <h3>収入源別の推移</h3>
+        <div class="source-toolbar"><label for="sourceTrendFilter">収入源</label><select id="sourceTrendFilter" aria-label="推移を表示する収入源"><option value="all">すべての収入源</option></select></div>
+        <div class="source-trend" id="sourceTrendBars"></div>
+        <div class="source-table-wrap"><table class="source-table"><thead><tr><th scope="col">収入源</th><th scope="col" class="amount">売上</th><th scope="col" class="amount">手数料</th><th scope="col" class="amount">率</th></tr></thead><tbody id="sourceAnnualTable"></tbody></table></div>
+      </section>
+    </div>
+  </section>
+  <div class="layout">
+    <div>
+      <section class="panel">
+        <div class="panel-head"><h2>取引履歴</h2><small id="resultCount" aria-live="polite">0件</small></div>
+        <div class="history-tools" aria-label="取引履歴の検索と絞り込み">
+          <div class="history-search-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+            <input class="field" type="search" id="searchFilter" placeholder="取引内容・分類・メモ・金額・日付を検索" aria-label="取引履歴を検索">
+          </div>
+          <details class="history-filter-panel" id="historyFilterPanel">
+            <summary><span class="filter-summary-icon" aria-hidden="true">☷</span><span>絞り込み・並び替え</span><span class="filter-active-count" id="activeFilterCount">0</span></summary>
+            <div class="history-filter-body">
+              <label class="history-filter-field"><span>期間</span><select id="monthFilter" aria-label="期間"></select></label>
+              <label class="history-filter-field"><span>取引区分</span><select id="typeFilter" aria-label="取引区分"><option value="all">すべて</option><option value="sale">売上</option><option value="expense">経費</option></select></label>
+              <label class="history-filter-field"><span>入金状況</span><select id="paymentFilter" aria-label="入金状況"><option value="all">すべて</option><option value="paid">入金済み</option><option value="pending">未入金</option></select></label>
+              <label class="history-filter-field"><span>並び替え</span><select id="sortFilter" aria-label="並び替え"><option value="date-desc">日付が新しい順</option><option value="date-asc">日付が古い順</option><option value="amount-desc">金額が高い順</option><option value="amount-asc">金額が低い順</option><option value="name-asc">取引内容順</option></select></label>
+            </div>
+            <div class="history-filter-foot"><small id="filterConditionSummary">追加条件はありません</small><button class="btn" type="button" id="clearFilters">条件をリセット</button></div>
+          </details>
+        </div>
+        <div class="table-wrap"><table aria-label="取引履歴"><thead><tr><th scope="col">日付</th><th scope="col">内容</th><th scope="col">区分</th><th scope="col">入金</th><th scope="col" class="amount">金額</th><th scope="col" aria-label="操作"></th></tr></thead><tbody id="transactions"></tbody></table></div>
+        <nav class="pagination" aria-label="取引一覧のページ切り替え"><button class="btn" id="prevPage" type="button" disabled>前へ</button><small id="pageInfo" aria-live="polite">0件</small><button class="btn" id="nextPage" type="button" disabled>次へ</button></nav>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>月別推移</h2><small>直近6か月・差引収益</small></div>
+        <div class="barlist" id="monthlyBars"></div>
+      </section>
+    </div>
+    <aside>
+      <section class="panel">
+        <div class="panel-head"><h2>収入源別の売上</h2><small>今月</small></div>
+        <div class="barlist" id="sourceBars"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>クイック追加</h2></div>
+        <div class="quick"><button class="btn" id="quickSale">＋ 売上を記録</button><button class="btn" id="quickExpense">＋ 経費を記録</button></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>データについて</h2></div>
+        <p class="note">データはこのブラウザ内に保存されます。サーバーへの送信やアカウント登録はありません。ブラウザのデータ削除・端末変更に備えて、定期的にバックアップを保存してください。</p>
+        <p class="note">顧客の氏名・住所・連絡先など、個人情報は登録しないでください。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<div class="footer">しごと収支ノート · 無料版 · v1.1.31 · ブラウザ内保存</div>
+</div>
+
+<dialog id="entryDialog" class="entry-dialog" aria-labelledby="dialogTitle" aria-describedby="dialogSubtitle">
+<form class="entry-modal" id="entryForm">
+  <div class="entry-modal-head">
+    <div class="entry-title-copy">
+      <div class="entry-kicker"><span class="entry-kicker-mark" aria-hidden="true"></span><span id="entryModeLabel">NEW TRANSACTION</span></div>
+      <h2 id="dialogTitle">取引を追加</h2>
+      <p id="dialogSubtitle">取引の内容を入力してください。保存すると集計に反映されます。</p>
+    </div>
+    <button type="button" class="dialog-close-button" id="closeDialog">閉じる</button>
+  </div>
+  <div class="entry-body">
+    <section class="entry-section entry-kind-section" aria-labelledby="entryKindHeading">
+      <div class="entry-section-heading"><span class="entry-section-number">01</span><div><strong id="entryKindHeading">取引の種類</strong><small>登録する内容を選択してください</small></div></div>
+      <div class="kind-switch" role="group" aria-label="取引の種類">
+        <button type="button" class="kind-option" data-kind-choice="sale" aria-pressed="true"><span class="kind-option-icon" aria-hidden="true">↗</span><span class="kind-option-copy"><strong>売上</strong><small>報酬・収入を記録</small></span><span class="kind-option-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="kind-option" data-kind-choice="expense" aria-pressed="false"><span class="kind-option-icon" aria-hidden="true">↘</span><span class="kind-option-copy"><strong>経費</strong><small>仕事にかかった費用</small></span><span class="kind-option-check" aria-hidden="true">✓</span></button>
+      </div>
+      <select id="kind" class="sr-only" aria-hidden="true" tabindex="-1"><option value="sale">売上</option><option value="expense">経費</option></select>
+    </section>
+    <section class="entry-section entry-details-section" aria-labelledby="entryDetailsHeading">
+      <div class="entry-section-heading"><span class="entry-section-number">02</span><div><strong id="entryDetailsHeading">取引の詳細</strong><small>内容・金額・日付を入力してください</small></div></div>
+      <div class="entry-fields">
+        <div class="entry-field full"><label for="description" id="descriptionLabel">取引内容</label><div class="source-combobox description-combobox"><input id="description" maxlength="80" placeholder="例：Webライティング案件" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="descriptionCandidateMenu" aria-expanded="false"><button class="source-combobox-toggle" id="descriptionCandidatesToggle" type="button" aria-label="取引内容の候補を表示" aria-controls="descriptionCandidateMenu" aria-expanded="false" tabindex="-1"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="source-combobox-list" id="descriptionCandidateMenu" role="listbox" aria-label="取引内容候補" hidden></div></div><small class="field-help" id="descriptionHelp">登録済み候補や入力履歴から選ぶか、直接入力できます。</small></div>
+        <div class="entry-field"><label for="amount">金額</label><div class="amount-input-wrap"><span class="currency-prefix" aria-hidden="true">¥</span><input id="amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="0"></div><small class="field-help" id="amountHelp">手数料を差し引く前の売上金額</small></div>
+        <div class="entry-field"><label for="date">取引日</label><input id="date" type="date" required><small class="field-help">売上・経費が発生した日付</small></div>
+        <div class="entry-field full">
+          <label for="source" id="sourceLabel">収入源</label>
+          <div class="source-combobox">
+            <input id="source" maxlength="40" placeholder="例：ココナラ" autocomplete="off" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-controls="sourceCandidateMenu" aria-expanded="false">
+            <button class="source-combobox-toggle" id="sourceCandidatesToggle" type="button" aria-label="登録済み候補を表示" aria-controls="sourceCandidateMenu" aria-expanded="false" tabindex="-1">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="source-combobox-list" id="sourceCandidateMenu" role="listbox" aria-label="登録済み候補" hidden></div>
+          </div>
+          <small class="field-help" id="sourceHelp">登録済み候補や入力履歴から選ぶか、直接入力できます。</small>
+        </div>
+        <div class="entry-field sale-only"><label for="fee">プラットフォーム手数料</label><div class="amount-input-wrap"><span class="currency-prefix" aria-hidden="true">¥</span><input id="fee" type="number" min="0" step="1" inputmode="numeric" value="0" placeholder="0"></div><small class="field-help">売上から差し引かれる手数料</small></div>
+        <div class="entry-field sale-only"><label>入金状況</label><div class="payment-choice-row" role="group" aria-label="入金状況"><button type="button" class="payment-choice" data-payment-choice="pending" aria-pressed="true">未入金</button><button type="button" class="payment-choice" data-payment-choice="paid" aria-pressed="false">入金済み</button></div><select id="payment" class="sr-only" aria-hidden="true" tabindex="-1"><option value="pending">未入金</option><option value="paid">入金済み</option></select><small class="field-help">入金されたら「入金済み」に変更します。</small></div>
+        <div class="entry-field full"><label for="memo">メモ <span style="font-weight:500;color:#8a9489">（任意）</span></label><textarea id="memo" rows="2" maxlength="300" placeholder="補足事項など。個人情報は入力しないでください"></textarea><small class="field-help">最大300文字。メモも取引検索の対象になります。</small></div>
+      </div>
+    </section>
+    <section class="entry-preview" id="entryPreview" aria-live="polite">
+      <div class="entry-preview-head"><div class="entry-preview-title"><small>QUICK SUMMARY</small><strong>登録後の金額イメージ</strong></div><span class="preview-status" id="previewStatus" data-kind="sale" data-payment="pending">未入金</span></div>
+      <div class="entry-preview-grid">
+        <div class="entry-preview-cell"><small id="previewAmountLabel">売上金額</small><strong id="previewAmount">—</strong></div>
+        <div class="entry-preview-cell"><small id="previewCostLabel">手数料</small><strong id="previewCost">—</strong></div>
+        <div class="entry-preview-cell primary-result"><small id="previewResultLabel">手数料控除後</small><strong id="previewResult">—</strong></div>
+      </div>
+      <p class="entry-preview-note" id="previewNote">売上金額と手数料をもとに、受取見込額を表示します。</p>
+    </section>
+    <p class="form-error hidden" id="formError" role="alert"></p>
+  </div>
+  <div class="entry-modal-foot"><small class="entry-foot-note">入力内容はこのブラウザ内に保存されます。</small><div class="entry-foot-actions"><button type="button" class="btn" id="cancelDialog">キャンセル</button><button class="btn primary" id="saveEntryButton" type="submit">取引を保存</button></div></div>
+</form>
+</dialog>
+<dialog id="categoryDialog" class="category-dialog" aria-labelledby="categoryDialogTitle">
+  <div class="category-modal">
+    <div class="category-modal-head"><div><h2 id="categoryDialogTitle">分類・入力候補の管理</h2><p>取引の分類と、登録時に使う内容の候補を管理します。</p></div><button type="button" class="dialog-close-button" id="closeCategoryDialog">閉じる</button></div>
+    <div class="category-modal-body">
+      <section class="candidate-management-section" aria-labelledby="classificationCandidatesHeading">
+        <div class="candidate-management-heading"><h3 id="classificationCandidatesHeading">集計に使う分類</h3><p>売上の収入源と、経費の種類を分けて管理します。</p></div>
+        <div class="category-grid">
+          <section class="category-column"><div class="category-column-head"><span class="category-column-icon" aria-hidden="true">↗</span><div><h3>収入源</h3><p>売上のサービス・取引先など</p></div><span class="category-count" id="incomeCategoryCount">0件</span></div><div class="category-list" id="incomeCategoryList"></div><div class="category-add"><input id="newIncomeCategory" maxlength="40" aria-label="収入源の候補を追加" placeholder="例：ココナラ"><button class="btn primary" id="addIncomeCategory" type="button">＋ 追加</button></div></section>
+          <section class="category-column expense-column"><div class="category-column-head"><span class="category-column-icon" aria-hidden="true">↘</span><div><h3>経費カテゴリ</h3><p>仕事で使った費用の分類</p></div><span class="category-count" id="expenseCategoryCount">0件</span></div><div class="category-list" id="expenseCategoryList"></div><div class="category-add"><input id="newExpenseCategory" maxlength="40" aria-label="経費カテゴリの候補を追加" placeholder="例：通信費"><button class="btn primary" id="addExpenseCategory" type="button">＋ 追加</button></div></section>
+        </div>
+      </section>
+      <section class="candidate-management-section description-management-section" aria-labelledby="descriptionCandidatesHeading">
+        <div class="candidate-management-heading"><h3 id="descriptionCandidatesHeading">入力内容の候補</h3><p>取引の説明として繰り返し使う名前を登録します。分類とは別の入力補助です。</p></div>
+        <div class="category-grid">
+          <section class="category-column description-column"><div class="category-column-head"><span class="category-column-icon" aria-hidden="true">✎</span><div><h3>売上の内容</h3><p>例：Webライティング案件</p></div><span class="category-count" id="saleDescriptionCount">0件</span></div><div class="category-list" id="saleDescriptionList"></div><div class="category-add"><input id="newSaleDescription" maxlength="80" aria-label="売上内容の候補を追加" placeholder="繰り返し使う案件名"><button class="btn primary" id="addSaleDescription" type="button">＋ 追加</button></div></section>
+          <section class="category-column expense-column description-column"><div class="category-column-head"><span class="category-column-icon" aria-hidden="true">✎</span><div><h3>支出内容</h3><p>例：ドメイン更新・備品購入</p></div><span class="category-count" id="expenseDescriptionCount">0件</span></div><div class="category-list" id="expenseDescriptionList"></div><div class="category-add"><input id="newExpenseDescription" maxlength="80" aria-label="支出内容の候補を追加" placeholder="繰り返し使う支出内容"><button class="btn primary" id="addExpenseDescription" type="button">＋ 追加</button></div></section>
+        </div>
+      </section>
+    </div>
+    <div class="category-modal-foot"><p class="dialog-note">入力履歴は過去の取引から自動表示される候補です。この画面で登録する候補とは別に管理されます。候補を削除しても、登録済み取引の内容は変わりません。</p></div>
+  </div>
+</dialog>
+<script>
+const APP_VERSION='1.1.31';
+const MAX_BACKUP_FILE_BYTES=10*1024*1024;
+const KEY='solo-ledger-v1', CATEGORY_KEY='solo-ledger-categories-v1', LAST_BACKUP_KEY='solo-ledger-last-backup-v1', RESTORE_JOURNAL_KEY='solo-ledger-restore-journal-v1';
+let storageWriteBlocked=false, recoveryRaw='', recoveryAvailable=false, loadWarning='';
+let categoryWriteBlocked=false, categoryRecoveryRaw='', categoryRecoveryAvailable=false, categoryWarning='';
+let concurrentChangeBlocked=false, concurrentWarning='';
+let restoreJournalBlocked=false, restoreJournalWarning='';
+let lastKnownEntriesRaw=null, lastKnownCategoriesRaw=null;
+let lastHealthReport=null;
+recoverPendingRestore();
+let entries=load(), categories=loadCategories(), editingId=null;
+const TRANSACTION_PAGE_SIZE=100;
+let transactionPage=1, indexedEntriesSource=null, indexedEntries=null;
+let transactionResultsCacheSource=null, transactionResultsCacheKey=null, transactionResultsCacheItems=null;
+const $=id=>document.getElementById(id);
+const yen=n=>'¥'+Math.round(n||0).toLocaleString('ja-JP');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function isValidStoredEntry(x){
+ // Optional legacy fields may be absent, but present values must not be silently
+ // truncated, coerced, or replaced by normalizeEntry(). Unknown fields are rejected
+ // so importing a newer entry schema cannot silently discard information.
+ if(!x||typeof x!=='object'||Array.isArray(x))return false;
+ const allowedKeys=['id','kind','date','description','source','amount','fee','payment','memo'];
+ if(Object.keys(x).some(key=>!allowedKeys.includes(key)))return false;
+ if(!['sale','expense'].includes(x.kind)||!isValidDate(x.date))return false;
+ if(typeof x.description!=='string'||!x.description.trim()||x.description.length>80)return false;
+ if(!Number.isSafeInteger(x.amount)||x.amount<=0)return false;
+ if(x.fee!==undefined&&(!Number.isSafeInteger(x.fee)||x.fee<0))return false;
+ if(x.kind==='sale'&&(x.fee||0)>x.amount)return false;
+ if(x.kind==='expense'&&(x.fee||0)!==0)return false;
+ if(x.id!==undefined&&(typeof x.id!=='string'||!x.id.trim()||x.id.length>160))return false;
+ if(x.source!==undefined&&(typeof x.source!=='string'||x.source.length>40))return false;
+ if(x.memo!==undefined&&(typeof x.memo!=='string'||x.memo.length>300))return false;
+ if(x.payment!==undefined&&!['paid','pending'].includes(x.payment))return false;
+ return true;
+}
+function hasSafeFinancialTotals(list){
+ if(!Array.isArray(list))return false;
+ let gross=0,fees=0,expenses=0,totalCosts=0;
+ for(const item of list){
+  if(!isValidStoredEntry(item))return false;
+  if(item.kind==='sale'){
+   const fee=item.fee||0;
+   if(gross>Number.MAX_SAFE_INTEGER-item.amount||fees>Number.MAX_SAFE_INTEGER-fee||totalCosts>Number.MAX_SAFE_INTEGER-fee)return false;
+   gross+=item.amount;fees+=fee;totalCosts+=fee;
+  }else{
+   if(expenses>Number.MAX_SAFE_INTEGER-item.amount||totalCosts>Number.MAX_SAFE_INTEGER-item.amount)return false;
+   expenses+=item.amount;totalCosts+=item.amount;
+  }
+ }
+ return true;
+}
+function normalizeEntry(x,usedIds){
+ let id=typeof x.id==='string'&&x.id.trim()&&x.id.length<=160?x.id.trim():'';
+ if(!id||usedIds.has(id)){do{id=createId()}while(usedIds.has(id))}
+ usedIds.add(id);
+ return {id,kind:x.kind,date:x.date,description:x.description.trim().slice(0,80),source:typeof x.source==='string'?x.source.trim().slice(0,40):'',amount:x.amount,fee:x.kind==='sale'&&Number.isSafeInteger(x.fee)&&x.fee>=0?x.fee:0,payment:x.kind==='sale'&&x.payment==='paid'?'paid':'pending',memo:typeof x.memo==='string'?x.memo.slice(0,300):''};
+}
+function recoverPendingRestore(){
+ let raw=null;
+ try{raw=localStorage.getItem(RESTORE_JOURNAL_KEY);}
+ catch(error){restoreJournalBlocked=true;storageWriteBlocked=true;categoryWriteBlocked=true;loadWarning='復元処理の記録を確認できません。安全のため保存を停止しています。ブラウザの保存領域を確認してください。';return false}
+ if(raw===null)return true;
+ try{
+  const journal=JSON.parse(raw);
+  if(!journal||typeof journal!=='object'||Array.isArray(journal)||
+     Object.keys(journal).some(key=>!['format','version','oldEntries','oldCategories'].includes(key))||
+     journal.format!=='solo-ledger-restore-journal'||journal.version!==1||
+     !(journal.oldEntries===null||typeof journal.oldEntries==='string')||
+     !(journal.oldCategories===null||typeof journal.oldCategories==='string'))throw new Error('invalid restore journal');
+  // A journal is committed only after all target values have been written and
+  // the journal key is removed. If it remains, conservatively restore the
+  // exact pre-import strings before loading the application state.
+  if(journal.oldEntries===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,journal.oldEntries);
+  if(journal.oldCategories===null)localStorage.removeItem(CATEGORY_KEY);else localStorage.setItem(CATEGORY_KEY,journal.oldCategories);
+  if(localStorage.getItem(KEY)!==journal.oldEntries||localStorage.getItem(CATEGORY_KEY)!==journal.oldCategories)throw new Error('restore journal rollback verification failed');
+  localStorage.removeItem(RESTORE_JOURNAL_KEY);
+  restoreJournalWarning='前回のバックアップ復元が途中で中断されたため、復元前の保存データに戻しました。取引とカテゴリの内容を確認してください。';
+  return true;
+ }catch(error){
+  restoreJournalBlocked=true;storageWriteBlocked=true;categoryWriteBlocked=true;
+  recoveryRaw=raw??'';recoveryAvailable=raw!==null;
+  try{const pending=JSON.parse(raw);if(pending&&pending.format==='solo-ledger-restore-journal'&&pending.version===1){if(typeof pending.oldEntries==='string'){recoveryRaw=pending.oldEntries;recoveryAvailable=true}if(typeof pending.oldCategories==='string'){categoryRecoveryRaw=pending.oldCategories;categoryRecoveryAvailable=true}}}catch{}
+  loadWarning='中断されたバックアップ復元から自動回復できませんでした。保存・復元を停止しています。保全ファイルを保存し、ブラウザの保存領域を確認してください。';
+  return false;
+ }
+}
+function load(){
+ let raw=null;
+ try{raw=localStorage.getItem(KEY);lastKnownEntriesRaw=raw;if(raw===null)return [];const data=JSON.parse(raw);if(!Array.isArray(data))throw new Error('保存データの形式が配列ではありません');
+  const used=new Set(),valid=[];let invalid=0,duplicates=0;
+  for(const item of data){if(!isValidStoredEntry(item)){invalid++;continue}const before=typeof item.id==='string'?item.id.trim():'';if(before&&used.has(before))duplicates++;valid.push(normalizeEntry(item,used))}
+  const unsafeTotals=invalid===0&&!hasSafeFinancialTotals(valid);
+  if(invalid||unsafeTotals){recoveryRaw=raw;recoveryAvailable=raw!==null;storageWriteBlocked=true;loadWarning=unsafeTotals?'売上・手数料・経費または手数料と経費の合算が安全に計算できる整数範囲を超えています。表示される集計に誤差が出る可能性があるため、取引の保存・削除を停止しています。元データを保存し、金額を確認してください。':`${invalid}件の取引データを正常に読み取れませんでした。元データを保護するため、取引の保存・削除を一時停止しています。読み取り元データを保存し、正常なJSONバックアップから復元してください。`}
+  else if(duplicates){loadWarning=`重複した取引ID ${duplicates}件を読み込み時に補正しました。次回保存時に整理されます。`}
+  return valid;
+ }catch(error){recoveryRaw=raw??'';recoveryAvailable=raw!==null;storageWriteBlocked=true;loadWarning='保存データを読み込めませんでした。元データを上書きしないよう、取引の保存・削除を一時停止しています。読み取り元データを保存し、正常なJSONバックアップから復元してください。';return []}
+}
+function isValidCategoryData(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))return false;
+ // Older v1 backups contain only sale/expense. The two description lists are
+ // optional additions; unknown fields are still rejected to prevent data loss.
+ const limits={sale:40,expense:40,saleDescriptions:80,expenseDescriptions:80};
+ if(Object.keys(data).some(key=>!Object.prototype.hasOwnProperty.call(limits,key)))return false;
+ for(const [key,maxLength] of Object.entries(limits))if(data[key]!==undefined&&(!Array.isArray(data[key])||!data[key].every(x=>typeof x==='string'&&x.trim().length>0&&x.length<=maxLength)))return false;
+ return true;
+}
+function getBackupEntries(data){
+ // Old exports may be a bare array, or an unversioned {entries, categories?} object.
+ if(Array.isArray(data))return data;
+ if(!data||typeof data!=='object')throw new Error('invalid backup container');
+ // Only fields understood by schema v1 are accepted. Unknown root metadata may
+ // represent newer data that this version cannot safely preserve.
+ const allowedBackupKeys=['format','version','exportedAt','entries','categories'];
+ if(Object.keys(data).some(key=>!allowedBackupKeys.includes(key)))throw new Error('unknown backup field');
+ if(Object.prototype.hasOwnProperty.call(data,'exportedAt')&&typeof data.exportedAt!=='string')throw new Error('invalid export timestamp');
+ const hasFormat=Object.prototype.hasOwnProperty.call(data,'format');
+ const hasVersion=Object.prototype.hasOwnProperty.call(data,'version');
+ // Versioned しごと収支ノート exports must identify both the product and supported schema.
+ if(hasFormat||hasVersion){
+  if(!hasFormat||!hasVersion||data.format!=='solo-ledger'||![1,2].includes(data.version))throw new Error('unsupported backup format or version');
+  // Schema v2 is the first format that includes both transaction-content
+  // candidate groups. Reject an incomplete v2 rather than silently keeping
+  // current categories or dropping one of the newly managed lists.
+  if(data.version===2){
+   const requiredCategoryLists=['sale','expense','saleDescriptions','expenseDescriptions'];
+   const groups=data.categories;
+   if(!groups||typeof groups!=='object'||Array.isArray(groups)||!requiredCategoryLists.every(key=>Array.isArray(groups[key])))throw new Error('incomplete v2 categories');
+  }
+ }
+ if(!Array.isArray(data.entries))throw new Error('missing entries');
+ return data.entries;
+}
+function backupIncludesCategories(data){
+ // Legacy backups without category data may preserve current categories only
+ // when the current category store is readable. A damaged store must never be
+ // reported as a successful full restore while silently retaining corruption.
+ return !!(data&&!Array.isArray(data)&&Object.prototype.hasOwnProperty.call(data,'categories'));
+}
+function normalizeCategories(data){const clean=(list,maxLength)=>Array.isArray(list)?[...new Set(list.map(x=>String(x).trim().slice(0,maxLength)).filter(Boolean))]:[];return {sale:clean(data?.sale,40),expense:clean(data?.expense,40),saleDescriptions:clean(data?.saleDescriptions,80),expenseDescriptions:clean(data?.expenseDescriptions,80)}}
+function setConcurrentReadOnly(){
+ // Keep the stale view readable, but disable actions that could create confusing
+ // edits or exports after another tab changes the underlying data.
+ const selectors=[
+  '#firstAdd','#firstRestore','#addSale','#quickSale','#quickExpense','#manageCategories',
+  '#exportCsv','#exportJson','#importJson','#backupNow','#addIncomeCategory','#addExpenseCategory',
+  '#newIncomeCategory','#newExpenseCategory','#newSaleDescription','#newExpenseDescription','#addSaleDescription','#addExpenseDescription','[data-category-list]',
+  '#entryForm input','#entryForm select','#entryForm textarea','#entryForm button[type="submit"]',
+  '[data-edit]','[data-delete]'
+ ];
+ document.querySelectorAll(selectors.join(',')).forEach(element=>{
+  element.disabled=true;
+  element.setAttribute('aria-disabled','true');
+ });
+}
+function markConcurrentChange(){
+ concurrentChangeBlocked=true;
+ concurrentWarning='別のタブでしごと収支ノートの取引またはカテゴリが更新されました。古い画面は読み取り専用になっています。「最新データを読み直す」を押してください。';
+ setConcurrentReadOnly();
+ renderDataWarning();
+}
+function assertNoConcurrentChange(){
+ if(concurrentChangeBlocked){alert('別のタブでデータが更新されています。最新データを読み直してから操作してください。');return false}
+ try{
+  const currentEntriesRaw=localStorage.getItem(KEY),currentCategoriesRaw=localStorage.getItem(CATEGORY_KEY),pendingJournal=localStorage.getItem(RESTORE_JOURNAL_KEY);
+  if(pendingJournal!==null||currentEntriesRaw!==lastKnownEntriesRaw||currentCategoriesRaw!==lastKnownCategoriesRaw){markConcurrentChange();alert('別のタブでデータが更新されています。最新データを読み直してから操作してください。');return false}
+  return true;
+ }catch{markConcurrentChange();alert('保存データの更新状況を確認できませんでした。安全のため操作を停止しました。最新データを読み直してください。');return false}
+}
+function loadCategories(){
+ let raw=null;
+ try{
+  raw=localStorage.getItem(CATEGORY_KEY);lastKnownCategoriesRaw=raw;
+  if(raw===null)return normalizeCategories(null);
+  const data=JSON.parse(raw);
+  if(!isValidCategoryData(data))throw new Error('カテゴリデータの形式が不正です');
+  return normalizeCategories(data);
+ }catch{
+  categoryWriteBlocked=true;categoryRecoveryRaw=raw??'';categoryRecoveryAvailable=raw!==null;
+  categoryWarning='カテゴリ設定を読み取れませんでした。元データを保護するため、カテゴリ候補の追加・削除を停止しています。読み取り元データを保存し、カテゴリ情報を含む正常なJSONバックアップから復元してください。';
+  // Keep the complete normalized shape even in read-only recovery mode.
+  // Diagnostics and rendering expect all four candidate arrays to exist.
+  return normalizeCategories(null);
+ }
+}
+function persistCategories(nextCategories=categories){
+ if(restoreJournalBlocked){alert('復元処理の回復が完了していないため、カテゴリの変更を停止しています。ページを再読み込みして状態を確認してください。');return false}
+ if(!assertNoConcurrentChange())return false;
+ if(categoryWriteBlocked){alert('カテゴリ設定に読み取れないデータがあるため、上書きを停止しています。読み取り元データを保存し、カテゴリ情報を含む正常なバックアップから復元してください。');return false}
+ try{const serialized=JSON.stringify(nextCategories);if(!assertNoConcurrentChange())return false;localStorage.setItem(CATEGORY_KEY,serialized);lastKnownCategoriesRaw=serialized;categories=nextCategories;updateSuggestions();renderCategoryLists();return true}catch{alert('カテゴリを保存できませんでした。ブラウザの保存領域に空きがあるか確認してください。');return false}
+}
+function clearFiltersThatHideSavedEntry(entry){
+ let changed=false;
+ const typeFilter=$('typeFilter'),paymentFilter=$('paymentFilter'),searchFilter=$('searchFilter');
+ if(typeFilter.value!=='all'&&typeFilter.value!==entry.kind){typeFilter.value='all';changed=true}
+ if(paymentFilter.value!=='all'&&!(entry.kind==='sale'&&entry.payment===paymentFilter.value)){paymentFilter.value='all';changed=true}
+ const query=searchFilter.value.trim().toLocaleLowerCase('ja-JP'),normalizedQuery=query.replace(/[¥￥,]/g,'');
+ if(query&&!matchesSearchFields(buildSearchFields(entry),query,normalizedQuery)){searchFilter.value='';changed=true}
+ return changed;
+}
+function save(nextEntries=entries,pageAfterSave=1,visibleMonth=null,visibleEntry=null){
+ if(restoreJournalBlocked){alert('復元処理の回復が完了していないため、取引の変更を停止しています。ページを再読み込みして状態を確認してください。');return false}
+ if(!assertNoConcurrentChange())return false;
+ if(storageWriteBlocked){alert('保存データに読み取れない項目があるため、上書きを停止しています。読み取り元データを保存し、正常なバックアップから復元してください。');return false}
+ if(!hasSafeFinancialTotals(nextEntries)){alert('売上・手数料・経費または手数料と経費の合算が安全に計算できる整数範囲を超えるため、保存できません。取引金額を確認してください。');return false}
+ try{const serialized=JSON.stringify(nextEntries);if(!assertNoConcurrentChange())return false;localStorage.setItem(KEY,serialized);lastKnownEntriesRaw=serialized;entries=nextEntries}catch{alert('取引をブラウザに保存できませんでした。データは変更せず、画面に表示していた内容も保持しています。保存領域を確認してから再度お試しください。');return false}
+ refreshMonthOptions();if(visibleMonth&&$('monthFilter').value!=='all'&&$('monthFilter').value!==visibleMonth){$('monthFilter').value=visibleMonth;pageAfterSave=1}if(visibleEntry){if(clearFiltersThatHideSavedEntry(visibleEntry))pageAfterSave=1;const visibleItems=getFilteredTransactions(getEntryIndexes(),{month:$('monthFilter').value||monthNow(),type:$('typeFilter').value,payment:$('paymentFilter').value,query:$('searchFilter').value,sort:$('sortFilter').value||'date-desc'});const savedIndex=visibleItems.findIndex(x=>x.id===visibleEntry.id);if(savedIndex>=0)pageAfterSave=Math.floor(savedIndex/TRANSACTION_PAGE_SIZE)+1}refreshYearOptions();updateSuggestions();transactionPage=pageAfterSave;render();return true;
+}
+function persistRestore(nextEntries,nextCategories){
+ if(restoreJournalBlocked){alert('前回の復元処理の回復が完了していません。ページを再読み込みして状態を確認してください。');return false}
+ if(!hasSafeFinancialTotals(nextEntries)){alert('バックアップの売上・手数料・経費または手数料と経費の合算が安全に計算できる整数範囲を超えています。データを変更せず、復元を中止しました。');return false}
+ if(categoryWriteBlocked&&nextCategories===null){alert('カテゴリ設定を読み取れないため、カテゴリ情報を含まない旧形式バックアップは復元できません。読み取り元データを保存し、カテゴリ情報を含む正常なJSONバックアップを選択してください。');return false}
+ if(!assertNoConcurrentChange())return false;
+ let oldEntries=null,oldCategories=null,journalWritten=false,writeStarted=false;
+ try{
+  oldEntries=localStorage.getItem(KEY);oldCategories=localStorage.getItem(CATEGORY_KEY);
+  if(localStorage.getItem(RESTORE_JOURNAL_KEY)!==null)throw new Error('pending restore journal exists');
+  // Re-check the exact snapshot immediately before writing the rollback journal.
+  // localStorage has no atomic compare-and-swap, so this narrows (but cannot
+  // eliminate) the race window between tabs.
+  if(oldEntries!==lastKnownEntriesRaw||oldCategories!==lastKnownCategoriesRaw){markConcurrentChange();alert('別のタブでデータが更新されています。最新データを読み直してから復元してください。');return false}
+  const nextEntriesRaw=JSON.stringify(nextEntries),nextCategoriesRaw=nextCategories===null?null:JSON.stringify(nextCategories);
+  const journal=JSON.stringify({format:'solo-ledger-restore-journal',version:1,oldEntries,oldCategories});
+  // Persist the rollback record before touching either live data key.
+  localStorage.setItem(RESTORE_JOURNAL_KEY,journal);journalWritten=true;
+  writeStarted=true;
+  localStorage.setItem(KEY,nextEntriesRaw);
+  if(nextCategoriesRaw!==null)localStorage.setItem(CATEGORY_KEY,nextCategoriesRaw);
+  if(localStorage.getItem(KEY)!==nextEntriesRaw||(nextCategoriesRaw!==null&&localStorage.getItem(CATEGORY_KEY)!==nextCategoriesRaw))throw new Error('restore write verification failed');
+  // Removing the journal is the commit point. If removal fails, rollback on
+  // this page or on the next startup rather than treating a partial commit as done.
+  localStorage.removeItem(RESTORE_JOURNAL_KEY);journalWritten=false;
+  lastKnownEntriesRaw=nextEntriesRaw;if(nextCategoriesRaw!==null)lastKnownCategoriesRaw=nextCategoriesRaw;
+ }catch(error){
+  let rollbackOk=!writeStarted;
+  if(writeStarted){
+   try{
+    if(oldEntries===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,oldEntries);
+    if(oldCategories===null)localStorage.removeItem(CATEGORY_KEY);else localStorage.setItem(CATEGORY_KEY,oldCategories);
+    if(localStorage.getItem(KEY)!==oldEntries||localStorage.getItem(CATEGORY_KEY)!==oldCategories)throw new Error('rollback verification failed');
+    rollbackOk=true;
+   }catch(rollbackError){rollbackOk=false}
+  }
+  if(rollbackOk&&journalWritten){
+   try{localStorage.removeItem(RESTORE_JOURNAL_KEY);journalWritten=false}catch(removeError){rollbackOk=false}
+  }
+  lastKnownEntriesRaw=oldEntries;lastKnownCategoriesRaw=oldCategories;
+  if(!rollbackOk){
+   restoreJournalBlocked=true;storageWriteBlocked=true;categoryWriteBlocked=true;
+   try{const journalRaw=localStorage.getItem(RESTORE_JOURNAL_KEY)||'';recoveryRaw=journalRaw;recoveryAvailable=!!journalRaw;const pending=JSON.parse(journalRaw);if(pending&&pending.format==='solo-ledger-restore-journal'&&pending.version===1){if(typeof pending.oldEntries==='string'){recoveryRaw=pending.oldEntries;recoveryAvailable=true}if(typeof pending.oldCategories==='string'){categoryRecoveryRaw=pending.oldCategories;categoryRecoveryAvailable=true}}}catch{recoveryRaw='';recoveryAvailable=false}
+   loadWarning='バックアップ復元中に保存エラーが発生し、元データへの復旧を完了できませんでした。書き込みを停止しています。ページを再読み込みして自動回復を試み、必要に応じて保全ファイルを保存してください。';
+   renderDataWarning();
+  }
+  alert(rollbackOk?'復元データを保存できませんでした。現在のデータは変更前の状態に戻しました。ブラウザの保存領域を確認してください。':'復元処理の途中で保存エラーが発生しました。データ保護のため操作を停止しました。ページを再読み込みして回復を試してください。');
+  return false;
+ }
+ entries=nextEntries;if(nextCategories!==null){categories=nextCategories;categoryWriteBlocked=false;categoryRecoveryRaw='';categoryRecoveryAvailable=false;categoryWarning=''}storageWriteBlocked=false;recoveryRaw='';recoveryAvailable=false;loadWarning='';restoreJournalWarning='';transactionPage=1;refreshMonthOptions();refreshYearOptions();updateSuggestions();renderCategoryLists();render();return true;
+}
+function renderDataWarning(){
+ const box=$('dataWarning'),warnings=[loadWarning,categoryWarning,concurrentWarning,restoreJournalWarning].filter(Boolean);
+ if(!warnings.length){box.classList.add('hidden');return}
+ box.classList.remove('hidden');$('dataWarningText').textContent=warnings.join(' ');
+ $('dataWarningTitle').textContent=concurrentChangeBlocked?'別のタブでデータが更新されました':restoreJournalBlocked?'復元処理の回復が必要です':(storageWriteBlocked||categoryWriteBlocked)?'保存データの確認が必要です':'保存データの確認事項があります';
+ $('downloadRecovery').disabled=!recoveryAvailable;$('downloadCategoryRecovery').disabled=!categoryRecoveryAvailable;
+ $('downloadRecovery').classList.toggle('hidden',!recoveryAvailable);$('downloadCategoryRecovery').classList.toggle('hidden',!categoryRecoveryAvailable);$('reloadAfterConflict').hidden=!(concurrentChangeBlocked||restoreJournalBlocked);if(restoreJournalBlocked)$('reloadAfterConflict').textContent='回復を再試行するため再読み込み';
+}
+const comboConfigs={
+ source:{input:'source',toggle:'sourceCandidatesToggle',menu:'sourceCandidateMenu',max:40,kind:'source'},
+ description:{input:'description',toggle:'descriptionCandidatesToggle',menu:'descriptionCandidateMenu',max:80,kind:'description'}
+};
+const comboStates={source:{activeIndex:-1,lastQuery:'',filtered:[]},description:{activeIndex:-1,lastQuery:'',filtered:[]}};
+function getComboCandidateGroups(field){
+ const kind=$('kind').value==='expense'?'expense':'sale';
+ const registeredKey=field==='source'?kind:(kind==='sale'?'saleDescriptions':'expenseDescriptions');
+ const registered=categories[registeredKey]||[];
+ const property=field==='source'?'source':'description';
+ const history=[...new Set(entries.filter(x=>x.kind===kind).slice().reverse().map(x=>x[property]).filter(Boolean))].filter(value=>!registered.some(item=>item.toLocaleLowerCase('ja-JP')===value.toLocaleLowerCase('ja-JP'))).slice(0,50);
+ return {registered:registered.slice().sort((a,b)=>a.localeCompare(b,'ja')),history};
+}
+function setComboExpanded(field,expanded){
+ const config=comboConfigs[field],input=$(config.input),toggle=$(config.toggle),menu=$(config.menu);
+ menu.hidden=!expanded;input.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-expanded',String(expanded));
+ if(!expanded){comboStates[field].activeIndex=-1;input.removeAttribute('aria-activedescendant')}
+}
+function closeCombo(field){setComboExpanded(field,false)}
+function closeAllCombos(){closeCombo('source');closeCombo('description')}
+function renderComboCandidates(field,query='',open=true){
+ if(open)for(const otherField of Object.keys(comboConfigs))if(otherField!==field)closeCombo(otherField);
+ const config=comboConfigs[field],state=comboStates[field],menu=$(config.menu),input=$(config.input),q=String(query||'').trim().toLocaleLowerCase('ja-JP');
+ state.lastQuery=q;const groups=getComboCandidateGroups(field);
+ const match=value=>!q||value.toLocaleLowerCase('ja-JP').includes(q);
+ const registered=groups.registered.filter(match),history=groups.history.filter(match);
+ const filtered=[...registered,...history];state.filtered=filtered;
+ let index=0,html='';
+ if(registered.length)html+=`<div class="combo-group-label">登録済み候補</div>`+registered.map(value=>{const current=index++;return `<div class="source-combobox-option" id="${field}CandidateOption${current}" role="option" aria-selected="${current===state.activeIndex}" data-combo-field="${field}" data-combo-option="${esc(value)}">${esc(value)}</div>`}).join('');
+ if(history.length)html+=`<div class="combo-group-label">入力履歴</div>`+history.map(value=>{const current=index++;return `<div class="source-combobox-option" id="${field}CandidateOption${current}" role="option" aria-selected="${current===state.activeIndex}" data-combo-field="${field}" data-combo-option="${esc(value)}">${esc(value)}</div>`}).join('');
+ if(!filtered.length)html=`<div class="source-combobox-empty" role="status">${groups.registered.length||groups.history.length?'一致する候補はありません。入力した内容はそのまま保存できます。':'候補はありません。名前を直接入力できます。'}</div>`;
+ menu.innerHTML=html;input.setAttribute('aria-expanded',String(open));$(config.toggle).setAttribute('aria-expanded',String(open));menu.hidden=!open;
+ if(state.activeIndex>=filtered.length)state.activeIndex=-1;
+ if(state.activeIndex>=0){const active=menu.querySelectorAll('[role="option"]')[state.activeIndex];if(active){input.setAttribute('aria-activedescendant',active.id);active.scrollIntoView?.({block:'nearest'})}}
+ else input.removeAttribute('aria-activedescendant');
+}
+function chooseComboCandidate(field,value){
+ $(comboConfigs[field].input).value=String(value||'').slice(0,comboConfigs[field].max);
+ closeCombo(field);$(comboConfigs[field].input).focus();
+}
+function moveComboCandidateActive(field,delta){
+ const config=comboConfigs[field],state=comboStates[field],options=[...$(config.menu).querySelectorAll('[role="option"]')];
+ if(!options.length)return;
+ state.activeIndex=Math.max(0,Math.min(options.length-1,state.activeIndex+delta));
+ options.forEach((option,index)=>option.setAttribute('aria-selected',String(index===state.activeIndex)));
+ const active=options[state.activeIndex];$(config.input).setAttribute('aria-activedescendant',active.id);active.scrollIntoView?.({block:'nearest'});
+}
+function bindCombo(field){
+ const config=comboConfigs[field],input=$(config.input),toggle=$(config.toggle),menu=$(config.menu);
+ input.addEventListener('focus',()=>renderComboCandidates(field,input.value,true));
+ input.addEventListener('input',()=>{comboStates[field].activeIndex=-1;renderComboCandidates(field,input.value,true)});
+ input.addEventListener('keydown',event=>{
+  const menuOpen=!menu.hidden,state=comboStates[field];
+  if(event.key==='ArrowDown'){event.preventDefault();if(!menuOpen)renderComboCandidates(field,input.value,true);moveComboCandidateActive(field,1)}
+  else if(event.key==='ArrowUp'&&menuOpen){event.preventDefault();moveComboCandidateActive(field,-1)}
+  else if(event.key==='Enter'&&menuOpen&&state.activeIndex>=0){const option=menu.querySelectorAll('[role="option"]')[state.activeIndex];if(option){event.preventDefault();chooseComboCandidate(field,option.dataset.comboOption)}}
+  else if(event.key==='Escape'&&menuOpen){event.preventDefault();closeCombo(field)}
+  else if(event.key==='Tab'&&menuOpen)closeCombo(field);
+ });
+ toggle.addEventListener('mousedown',event=>event.preventDefault());
+ toggle.addEventListener('click',()=>{if(menu.hidden){input.focus();renderComboCandidates(field,'',true)}else if(comboStates[field].lastQuery){renderComboCandidates(field,'',true)}else closeCombo(field)});
+ menu.addEventListener('mousedown',event=>event.preventDefault());
+ menu.addEventListener('click',event=>{const option=event.target.closest('[data-combo-option]');if(option)chooseComboCandidate(field,option.dataset.comboOption)});
+}
+function updateSuggestions(){
+ const kind=$('kind').value==='expense'?'expense':'sale';
+ for(const field of Object.keys(comboConfigs))renderComboCandidates(field,$(comboConfigs[field].input).value,false);
+ $('sourceLabel').textContent=kind==='sale'?'収入源':'経費カテゴリ';
+ $('source').placeholder=kind==='sale'?'例：ココナラ':'例：通信費';
+ const descriptionLabel=kind==='sale'?'取引内容':'支出内容';
+ $('descriptionLabel').textContent=descriptionLabel;
+ $('description').placeholder=kind==='sale'?'例：Webライティング案件':'例：ドメイン更新・備品購入';
+ $('descriptionCandidatesToggle').setAttribute('aria-label',`${descriptionLabel}の候補を表示`);
+ $('descriptionCandidateMenu').setAttribute('aria-label',`${descriptionLabel}候補`);
+ $('descriptionHelp').textContent='登録済み候補や入力履歴から選ぶか、直接入力できます。';
+ $('sourceHelp').textContent='登録済み候補や入力履歴から選ぶか、直接入力できます。';
+}
+const categoryListConfigs=[
+ {key:'sale',list:'incomeCategoryList',count:'incomeCategoryCount',input:'newIncomeCategory',button:'addIncomeCategory',limit:40,label:'収入源'},
+ {key:'expense',list:'expenseCategoryList',count:'expenseCategoryCount',input:'newExpenseCategory',button:'addExpenseCategory',limit:40,label:'経費カテゴリ'},
+ {key:'saleDescriptions',list:'saleDescriptionList',count:'saleDescriptionCount',input:'newSaleDescription',button:'addSaleDescription',limit:80,label:'売上の内容'},
+ {key:'expenseDescriptions',list:'expenseDescriptionList',count:'expenseDescriptionCount',input:'newExpenseDescription',button:'addExpenseDescription',limit:80,label:'支出内容'}
+];
+function renderCategoryLists(){
+ for(const config of categoryListConfigs){
+  const list=categories[config.key]||[];
+  $(config.list).innerHTML=list.length?list.map((name,index)=>`<div class="category-item"><span>${esc(name)}</span><button type="button" data-category-list="${config.key}" data-category-index="${index}" aria-label="${esc(name)}を候補から削除">削除</button></div>`).join(''):'<div class="analysis-empty">登録済み候補はありません</div>';
+  if($(config.count))$(config.count).textContent=`${list.length}件`;
+ }
+ document.querySelectorAll('[data-category-list]').forEach(button=>button.addEventListener('click',()=>{
+  const key=button.dataset.categoryList,index=Number(button.dataset.categoryIndex);
+  if(!categoryListConfigs.some(config=>config.key===key)||!Number.isInteger(index)||index<0||index>=(categories[key]||[]).length)return;
+  const next={...categories,[key]:categories[key].filter((_,i)=>i!==index)};persistCategories(next);
+ }));
+}
+function addCandidate(key){
+ const config=categoryListConfigs.find(item=>item.key===key);if(!config)return;
+ const input=$(config.input),name=input.value.trim();
+ if(!name){alert(`${config.label}の候補名を入力してください。`);input.focus();return}
+ if(name.length>config.limit){alert(`${config.label}は${config.limit}文字以内で入力してください。`);input.focus();return}
+ if((categories[key]||[]).some(x=>x.toLocaleLowerCase('ja-JP')===name.toLocaleLowerCase('ja-JP'))){alert('同じ候補は登録済みです。');input.select();return}
+ const next={...categories,[key]:[...(categories[key]||[]),name].sort((a,b)=>a.localeCompare(b,'ja'))};if(persistCategories(next))input.value='';
+}
+function getStorageLocationDescription(protocol){
+ if(protocol==='file:')return 'file:// で開いています。file: URLに対するlocalStorageの動作はブラウザで標準化されていません。HTMLの移動・改名・別ブラウザで取引が見つからない場合があります。移動や更新の前にJSONバックアップを保存し、新しい場所ではそのバックアップを復元してください。';
+ return 'ブラウザのWebオリジンに保存されます。保存領域はスキーム・ホスト名・ポート番号ごとに区別されるため、HTTP/HTTPS、ホスト名、ポート番号を変更した場合は別の保存領域になります。';
+}
+function summarizeRestoreEntries(list){
+ const sales=list.filter(x=>x.kind==='sale'),expenses=list.filter(x=>x.kind==='expense');
+ if(!hasSafeFinancialTotals(list))return {count:list.length,sales:sales.length,expenses:expenses.length,line:`${list.length}件（売上 ${sales.length}件／経費 ${expenses.length}件）`,totals:'合計額が安全に計算できる整数範囲を超えているため、金額内訳を表示できません'};
+ const sum=(items,key)=>items.reduce((total,item)=>total+(Number.isSafeInteger(item[key])?item[key]:0),0);
+ const gross=sum(sales,'amount'),fees=sum(sales,'fee'),expenseTotal=sum(expenses,'amount');
+ const pending=sales.filter(x=>x.payment!=='paid').reduce((total,item)=>total+Math.max(0,item.amount-(item.fee||0)),0);
+ const money=value=>'¥'+Math.round(value).toLocaleString('ja-JP');
+ return {
+  count:list.length,sales:sales.length,expenses:expenses.length,gross,fees,expenseTotal,
+  net:gross-fees-expenseTotal,pending,
+  line:`${list.length}件（売上 ${sales.length}件／経費 ${expenses.length}件）`,
+  totals:`売上 ${money(gross)} ／ 手数料 ${money(fees)} ／ 経費 ${money(expenseTotal)} ／ 純利益 ${money(gross-fees-expenseTotal)} ／ 未入金見込 ${money(pending)}`
+ };
+}
+function countRestoreIdRepairs(rawEntries){
+ const seen=new Set();let repairs=0;
+ for(const item of rawEntries){
+  const id=typeof item?.id==='string'?item.id.trim():'';
+  if(!id||seen.has(id))repairs++;
+  else seen.add(id);
+ }
+ return repairs;
+}
+function buildRestoreConfirmation(currentEntries,restoredEntries,restoredCategories,currentCategories,exportedAt,idRepairs=0){
+ const current=summarizeRestoreEntries(currentEntries),restored=summarizeRestoreEntries(restoredEntries);
+ const describeCategories=value=>`収入源 ${value.sale.length}件／経費カテゴリ ${value.expense.length}件／売上内容候補 ${(value.saleDescriptions||[]).length}件／支出内容候補 ${(value.expenseDescriptions||[]).length}件`;
+ const categorySummary=restoredCategories===null
+  ?`現在の候補を維持（${describeCategories(currentCategories)}）`
+  :`バックアップの候補に置き換え（${describeCategories(restoredCategories)}）`;
+ const hasTimestamp=typeof exportedAt==='string'&&exportedAt.length>0;
+ const date=hasTimestamp?new Date(exportedAt):null;
+ const dateLine=date&&!Number.isNaN(date.getTime())?`バックアップ作成日時：${date.toLocaleString('ja-JP')}`:hasTimestamp?'バックアップ作成日時：読み取れません（日時情報を確認してください）':'';
+ const idLine=idRepairs>0?`取引IDの自動採番・重複修正：${idRepairs}件（既存IDを再採番します）`:'取引IDの修正：ありません';
+ return [
+  'バックアップの復元内容を確認してください。',
+  `現在の取引：${current.line}`,
+  `現在の金額内訳：${current.totals}`,
+  `復元後の取引：${restored.line}`,
+  `復元後の金額内訳：${restored.totals}`,
+  `カテゴリ設定：${categorySummary}`,
+  idLine,
+  dateLine,
+  '続行すると、現在の取引データはバックアップの内容に置き換わります。件数・金額・IDの修正・カテゴリ設定を確認してください。'
+ ].filter(Boolean).join('\n');
+}
+function updateFirstUseNotice(){
+ const show=entries.length===0&&!storageWriteBlocked&&!restoreJournalBlocked&&!concurrentChangeBlocked;
+ $('firstUseNotice').classList.toggle('hidden',!show);
+ const fileMode=location.protocol==='file:';
+ $('firstUseText').textContent=fileMode
+  ?'このHTMLの保存領域に取引データが見つかりません。初回利用ならそのまま開始できます。以前使っていたデータがある場合は、以前の場所で取得したJSONバックアップを復元してから、新しい取引を登録してください。'
+  :'最初の取引を登録すると、収支・月別推移・年間分析がここに表示されます。';
+ $('firstRestore').classList.toggle('hidden',!fileMode);
+}
+function renderBackupStatus(){
+ let last=null;try{last=localStorage.getItem(LAST_BACKUP_KEY)}catch{}
+ const notice=$('backupNotice');if(!last){notice.classList.add('due');$('backupNoticeTitle').textContent='JSONバックアップがまだありません';$('backupNoticeText').textContent='最初のバックアップを保存して、取引データを保護しましょう。';return}
+ const date=new Date(last);if(Number.isNaN(date.getTime())){notice.classList.add('due');$('backupNoticeTitle').textContent='バックアップ日時を確認できません';$('backupNoticeText').textContent='念のため、新しいJSONバックアップを保存してください。';return}
+ const days=Math.max(0,Math.floor((new Date(today()+'T00:00:00').getTime()-new Date(date.getFullYear(),date.getMonth(),date.getDate()).getTime())/86400000));
+ notice.classList.toggle('due',days>=7);$('backupNoticeTitle').textContent=days>=7?'バックアップの更新時期です':'バックアップ出力操作済み';$('backupNoticeText').textContent=`前回の出力操作：${date.toLocaleString('ja-JP')}（${days}日前）。実際にファイルが保存されたか、ブラウザのダウンロード一覧で確認してください。`;
+}
+function monthNow(){return today().slice(0,7)}
+function monthOf(d){return (d||'').slice(0,7)}
+function sales(es){return es.filter(x=>x.kind==='sale').reduce((a,x)=>a+x.amount,0)}
+function costs(es){return es.reduce((a,x)=>a+(x.kind==='expense'?x.amount:x.fee||0),0)}
+function monthNow(){return today().slice(0,7)}
+function monthOf(d){return (d||'').slice(0,7)}
+function yearOf(d){return String(d||'').slice(0,4)}
+function createAggregateBucket(){return {entries:[],gross:0,fees:0,expenses:0,pending:0,sources:new Map()}}
+function addEntryToBucket(bucket,x){
+ bucket.entries.push(x);
+ if(x.kind==='sale'){
+  const fee=Number.isSafeInteger(x.fee)?x.fee:0,source=x.source||'未分類';
+  bucket.gross+=x.amount;bucket.fees+=fee;
+  if(x.payment==='pending')bucket.pending+=Math.max(0,x.amount-fee);
+  const sourceValue=bucket.sources.get(source)||{gross:0,fees:0};
+  sourceValue.gross+=x.amount;sourceValue.fees+=fee;bucket.sources.set(source,sourceValue);
+ }else bucket.expenses+=x.amount;
+}
+// Build monthly/yearly aggregates in one pass. The result is cached by entries-array
+// identity; save/restore replaces the array, automatically invalidating the cache.
+function buildSearchFields(x){
+ // Cache normalized searchable values once per entries-array revision instead of
+ // rebuilding strings for every keystroke. Keep fields separate to avoid matching
+ // a query across the boundary between two different fields.
+ return [x.date,x.description,x.source,x.memo,x.amount,x.fee||0].map(value=>{
+  const raw=String(value??'').toLocaleLowerCase('ja-JP');
+  return {raw,compact:raw.replace(/[¥￥,]/g,'')};
+ });
+}
+function matchesSearchFields(fields,query,normalizedQuery){
+ if(!query)return true;
+ return fields.some(field=>field.raw.includes(query)||field.compact.includes(normalizedQuery));
+}
+function paginate(items,page,pageSize=TRANSACTION_PAGE_SIZE){
+ const pageCount=Math.max(1,Math.ceil(items.length/pageSize));
+ const currentPage=Math.min(Math.max(1,Number.isInteger(page)?page:1),pageCount);
+ const start=(currentPage-1)*pageSize;
+ return {page:currentPage,pageCount,start,total:items.length,items:items.slice(start,start+pageSize)};
+}
+function getFilteredTransactions(indexes,filters){
+ const month=filters.month||monthNow(),type=filters.type||'all',payment=filters.payment||'all';
+ const query=(filters.query||'').trim().toLocaleLowerCase('ja-JP'),normalizedQuery=query.replace(/[¥￥,]/g,'');
+ const sort=filters.sort||'date-desc';
+ const cacheKey=JSON.stringify([month,type,payment,query,sort]);
+ // Page changes reuse the already filtered and sorted result. A new entries array
+ // (all writes replace the array) or any filter change invalidates this cache.
+ if(transactionResultsCacheSource===entries&&transactionResultsCacheKey===cacheKey&&transactionResultsCacheItems)return transactionResultsCacheItems;
+ const candidates=month==='all'?entries:(indexes.byMonth.get(month)?.entries||[]);
+ const shown=candidates.filter(x=>(type==='all'||x.kind===type)&&(payment==='all'||(x.kind==='sale'&&x.payment===payment))&&matchesSearchFields(indexes.searchable.get(x)||buildSearchFields(x),query,normalizedQuery));
+ shown.sort((a,b)=>sort==='date-asc'?a.date.localeCompare(b.date)||a.id.localeCompare(b.id):sort==='amount-desc'?b.amount-a.amount||b.date.localeCompare(a.date)||a.id.localeCompare(b.id):sort==='amount-asc'?a.amount-b.amount||b.date.localeCompare(a.date)||a.id.localeCompare(b.id):sort==='name-asc'?a.description.localeCompare(b.description,'ja')||b.date.localeCompare(a.date)||a.id.localeCompare(b.id):b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+ transactionResultsCacheSource=entries;transactionResultsCacheKey=cacheKey;transactionResultsCacheItems=shown;
+ return shown;
+}
+function buildEntryIndexes(list){
+ const byMonth=new Map(),byYear=new Map(),searchable=new Map();
+ for(const x of list){
+  const monthKey=monthOf(x.date),yearKey=yearOf(x.date);
+  if(!byMonth.has(monthKey))byMonth.set(monthKey,createAggregateBucket());
+  if(!byYear.has(yearKey))byYear.set(yearKey,createAggregateBucket());
+  addEntryToBucket(byMonth.get(monthKey),x);addEntryToBucket(byYear.get(yearKey),x);
+  searchable.set(x,buildSearchFields(x));
+ }
+ return {byMonth,byYear,searchable};
+}
+function getEntryIndexes(){if(indexedEntriesSource!==entries){indexedEntries=buildEntryIndexes(entries);indexedEntriesSource=entries}return indexedEntries}
+function summarizeBucket(bucket){if(!bucket)return {gross:0,fees:0,expenses:0,pending:0,net:0,rate:0};return {gross:bucket.gross,fees:bucket.fees,expenses:bucket.expenses,pending:bucket.pending,net:bucket.gross-bucket.fees-bucket.expenses,rate:bucket.gross?bucket.fees/bucket.gross*100:0}}
+function refreshMonthOptions(){
+ const select=$('monthFilter'),selected=select.value||monthNow();
+ const months=Array.from(new Set([...entries.map(x=>monthOf(x.date)).filter(m=>/^\d{4}-\d{2}$/.test(m)),monthNow(),...(selected!=='all'?[selected]:[])] )).sort().reverse();
+ select.innerHTML='<option value="all">全期間</option>'+months.map(m=>`<option value="${esc(m)}">${m.slice(0,4)}年${Number(m.slice(5))}月</option>`).join('');
+ select.value=selected;if(!select.value)select.value=monthNow();
+}
+function updateHistoryFilterSummary(){
+ const month=$('monthFilter').value||monthNow(),type=$('typeFilter').value,payment=$('paymentFilter').value,sort=$('sortFilter').value||'date-desc',query=$('searchFilter').value.trim();
+ const conditions=[];
+ if(query)conditions.push('キーワード検索');
+ if(month!==monthNow())conditions.push(month==='all'?'全期間':`${month.slice(0,4)}年${Number(month.slice(5))}月`);
+ if(type==='sale')conditions.push('売上');else if(type==='expense')conditions.push('経費');
+ if(payment==='paid')conditions.push('入金済み');else if(payment==='pending')conditions.push('未入金');
+ if(sort!=='date-desc')conditions.push('並び替え変更');
+ $('activeFilterCount').textContent=String(conditions.length);
+ $('filterConditionSummary').textContent=conditions.length?`適用中：${conditions.join('・')}`:'追加条件はありません';
+ $('paymentFilter').disabled=type==='expense';
+}
+function renderTransactions(indexes=getEntryIndexes()){
+ updateHistoryFilterSummary();
+ const shown=getFilteredTransactions(indexes,{month:$('monthFilter').value||monthNow(),type:$('typeFilter').value,payment:$('paymentFilter').value,query:$('searchFilter').value,sort:$('sortFilter').value||'date-desc'});
+ const page=paginate(shown,transactionPage,TRANSACTION_PAGE_SIZE);transactionPage=page.page;
+ $('resultCount').textContent=`検索結果 ${page.total}件`;
+ $('pageInfo').textContent=page.total?`${page.start+1}–${Math.min(page.start+TRANSACTION_PAGE_SIZE,page.total)}件 / ${page.total}件 · 100件/ページ`:'0件';
+ $('prevPage').disabled=transactionPage<=1;$('nextPage').disabled=transactionPage>=page.pageCount;
+ $('transactions').innerHTML=page.items.length?page.items.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.description)}${x.source?`<br><small style="color:#758075">${esc(x.source)}</small>`:''}</td><td><span class="pill ${x.kind==='expense'?'expense':''}">${x.kind==='sale'?'売上':'経費'}</span></td><td>${x.kind==='sale'?`<span class="pill ${x.payment==='paid'?'paid':'pending'}">${x.payment==='paid'?'入金済':'未入金'}</span>`:'—'}</td><td class="amount">${x.kind==='sale'?yen(x.amount):'−'+yen(x.amount)}</td><td><div style="display:flex;gap:5px"><button class="btn" data-edit="${esc(x.id)}" ${concurrentChangeBlocked?'disabled aria-disabled="true"':''}>編集</button><button class="btn danger" data-delete="${esc(x.id)}" aria-label="${esc(x.description)}を削除" ${concurrentChangeBlocked?'disabled aria-disabled="true"':''}>削除</button></div></td></tr>`).join(''):entries.length===0?'<tr><td colspan="6" class="empty">まだ取引がありません。上の「取引を追加」から最初の記録を登録してください。</td></tr>':'<tr><td colspan="6" class="empty">条件に一致する取引はありません。<button type="button" class="btn no-results-action" id="resetFromEmpty">絞り込みを解除</button></td></tr>';
+ const resetEmpty=$('resetFromEmpty');if(resetEmpty)resetEmpty.addEventListener('click',()=>{$('clearFilters').click()});
+ document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openEntry(b.dataset.edit)));
+ document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteEntry(b.dataset.delete)));
+}
+function render(){
+ const indexes=getEntryIndexes();
+ const month=$('monthFilter').value||monthNow(),allMonths=month==='all';
+ $('periodLabel').textContent=allMonths?'全期間の収支状況':month.replace('-','年')+'月の収支状況';
+ updateFirstUseNotice();renderBackupStatus();renderDataWarning();
+ const currentBucket=allMonths?null:indexes.byMonth.get(month),current=allMonths?entries:(currentBucket?.entries||[]),currentSummary=allMonths?summarizeBucket({gross:[...indexes.byYear.values()].reduce((v,b)=>v+b.gross,0),fees:[...indexes.byYear.values()].reduce((v,b)=>v+b.fees,0),expenses:[...indexes.byYear.values()].reduce((v,b)=>v+b.expenses,0),pending:[...indexes.byYear.values()].reduce((v,b)=>v+b.pending,0)}):summarizeBucket(currentBucket);
+ $('mSales').textContent=yen(currentSummary.gross);$('mCosts').textContent=yen(currentSummary.fees+currentSummary.expenses);$('mNet').textContent=yen(currentSummary.net);$('mPending').textContent=yen(currentSummary.pending);
+ renderTransactions(indexes);renderMonthly(indexes);renderSources(current);renderAnnual(indexes);
+}
+function deleteEntry(id){const x=entries.find(e=>e.id===id);if(!x)return;if(!confirm(`「${x.description}」を削除します。この操作は取り消せません。`))return;save(entries.filter(e=>e.id!==id),transactionPage)}
+function renderMonthly(indexes=getEntryIndexes()){
+ const months=[];const d=new Date();d.setDate(1);
+ for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);months.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}
+ const vals=months.map(m=>{const a=summarizeBucket(indexes.byMonth.get(m));return {m,v:a.net}});
+ const max=Math.max(1,...vals.map(x=>Math.abs(x.v)));
+ $('monthlyBars').innerHTML=entries.length?vals.map(x=>`<div class="barrow"><span>${x.m.slice(5)}月</span><div class="bartrack"><div class="barfill${x.v<0?' negative':''}" style="width:${Math.abs(x.v)/max*100}%"></div></div><span class="barvalue">${yen(x.v)}</span></div>`).join(''):'<div class="analysis-empty">取引を登録すると、月別の収益推移が表示されます。</div>';
+}
+function renderSources(es){
+ const map=Object.create(null);es.filter(x=>x.kind==='sale').forEach(x=>{const k=x.source||'未分類';map[k]=(map[k]||0)+x.amount});
+ const vals=Object.entries(map).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...vals.map(x=>x[1]));
+ $('sourceBars').innerHTML=vals.length?vals.map(([k,v])=>`<div class="barrow"><span title="${esc(k)}">${esc(k).slice(0,10)}</span><div class="bartrack"><div class="barfill" style="width:${v/max*100}%"></div></div><span class="barvalue">${yen(v)}</span></div>`).join(''):'<p class="empty">売上データがありません</p>';
+}
+function yearNow(){return String(new Date().getFullYear())}
+function yearOf(d){return String(d||'').slice(0,4)}
+function refreshYearOptions(){
+ const select=$('yearFilter'),selected=select.value||yearNow();
+ const years=Array.from(new Set([...entries.map(x=>yearOf(x.date)).filter(y=>/^\d{4}$/.test(y)),yearNow(),...(selected!=='all'?[selected]:[])] )).sort().reverse();
+ select.innerHTML=years.map(y=>`<option value="${esc(y)}">${y}年</option>`).join('');
+ select.value=years.includes(selected)?selected:yearNow();
+}
+function aggregate(es){const gross=sales(es),fees=es.filter(x=>x.kind==='sale').reduce((a,x)=>a+(Number.isSafeInteger(x.fee)?x.fee:0),0),expenses=es.filter(x=>x.kind==='expense').reduce((a,x)=>a+x.amount,0);return {gross,fees,expenses,net:gross-fees-expenses,rate:gross?fees/gross*100:0}}
+function formatRate(rate){return `${rate.toFixed(1)}%`}
+function renderYearComparison(current,prev,hasPrevious){
+ const pairs=[['salesYoY','salesYoYDetail',current.gross,prev.gross,'売上'],['netYoY','netYoYDetail',current.net,prev.net,'純利益']];
+ pairs.forEach(([valueId,detailId,now,before,label])=>{
+  if(!hasPrevious){$(valueId).textContent='比較データなし';$(detailId).textContent='前年の取引が登録されると比較できます';return}
+  const delta=now-before,pct=before!==0?delta/Math.abs(before)*100:null;
+  $(valueId).textContent=(delta>0?'+':delta<0?'−':'')+yen(Math.abs(delta));
+  $(detailId).textContent=pct===null?`${label}：前年 ${yen(before)} → 当年 ${yen(now)}`:`前年比 ${pct>0?'+':''}${pct.toFixed(1)}% · 前年 ${yen(before)}`;
+ });
+}
+function renderAnnualMonthly(year,indexes=getEntryIndexes()){
+ const monthly=[];for(let i=1;i<=12;i++){const key=String(i).padStart(2,'0'),a=summarizeBucket(indexes.byMonth.get(`${year}-${key}`));monthly.push({month:i,...a})}
+ const max=Math.max(1,...monthly.flatMap(x=>[x.gross,x.fees,x.expenses]));
+ $('annualMonthlyCompare').innerHTML=monthly.some(x=>x.gross||x.fees||x.expenses)?monthly.map(x=>`<div class="month-compare-row"><span class="month-name">${x.month}月</span><div class="series-lines"><div class="series-line"><span class="series-name">売上</span><div class="series-track"><div class="series-fill" style="width:${x.gross/max*100}%"></div></div><span class="series-value">${yen(x.gross)}</span></div><div class="series-line"><span class="series-name">手数料</span><div class="series-track"><div class="series-fill fee-fill" style="width:${x.fees/max*100}%"></div></div><span class="series-value">${yen(x.fees)}</span></div><div class="series-line"><span class="series-name">経費</span><div class="series-track"><div class="series-fill expense-fill" style="width:${x.expenses/max*100}%"></div></div><span class="series-value">${yen(x.expenses)}</span></div></div></div>`).join(''):'<div class="analysis-empty">この年の取引データはありません</div>';
+}
+function renderAnnualSources(year,indexes=getEntryIndexes()){
+ const yearBucket=indexes.byYear.get(year),grouped=yearBucket?.sources||new Map();
+ const sources=Array.from(grouped.entries()).sort((a,b)=>b[1].gross-a[1].gross),select=$('sourceTrendFilter'),selected=select.value||'all';
+ select.innerHTML='<option value="all">すべての収入源</option>'+sources.map(([name])=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+ select.value=sources.some(([name])=>name===selected)?selected:'all';
+ const chosen=select.value;
+ const monthValues=Array.from({length:12},(_,idx)=>{const m=String(idx+1).padStart(2,'0'),monthBucket=indexes.byMonth.get(`${year}-${m}`),all=monthBucket?.sources||new Map();let value=0;if(chosen==='all'){for(const source of all.values())value+=source.gross}else value=all.get(chosen)?.gross||0;return {month:idx+1,value}});
+ const max=Math.max(1,...monthValues.map(x=>x.value));
+ $('sourceTrendBars').innerHTML=monthValues.some(x=>x.value>0)?monthValues.map(x=>`<div class="source-month"><span>${x.month}月</span><div class="bartrack"><div class="barfill" style="width:${x.value/max*100}%"></div></div><span class="barvalue">${yen(x.value)}</span></div>`).join(''):'<div class="analysis-empty">この年の売上データがありません</div>';
+ $('sourceAnnualTable').innerHTML=sources.length?sources.map(([name,v])=>`<tr><td>${esc(name)}</td><td class="amount">${yen(v.gross)}</td><td class="amount">${yen(v.fees)}</td><td class="amount">${formatRate(v.gross?v.fees/v.gross*100:0)}</td></tr>`).join(''):'<tr><td colspan="4" class="analysis-empty">収入源データがありません</td></tr>';
+}
+function renderAnnual(indexes=getEntryIndexes()){
+ const year=$('yearFilter').value||yearNow(),yearBucket=indexes.byYear.get(year),previousBucket=indexes.byYear.get(String(Number(year)-1)),a=summarizeBucket(yearBucket),previousSummary=summarizeBucket(previousBucket),hasPrevious=(previousBucket?.entries.length||0)>0;
+ $('annualSales').textContent=yen(a.gross);$('annualFees').textContent=yen(a.fees);$('annualFeeRate').textContent=`売上に対する手数料率 ${formatRate(a.rate)}`;$('annualExpenses').textContent=yen(a.expenses);$('annualNet').textContent=yen(a.net);
+ renderYearComparison(a,previousSummary,hasPrevious);renderAnnualMonthly(year,indexes);renderAnnualSources(year,indexes);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openEntry(id=null,kind='sale'){
+ if(concurrentChangeBlocked){alert('別のタブでデータが更新されています。最新データを読み直してから取引を編集してください。');return}
+ editingId=id;const x=id?entries.find(e=>e.id===id):null;
+ $('entryForm').reset();$('dialogTitle').textContent=x?'取引を編集':'取引を追加';
+ $('entryModeLabel').textContent=x?'EDIT TRANSACTION':'NEW TRANSACTION';
+ $('dialogSubtitle').textContent=x?'登録済みの内容を確認し、必要な項目を変更してください。':'取引の情報を入力してください。保存すると月次・年間の集計に反映されます。';
+ $('saveEntryButton').textContent=x?'変更を保存':'取引を保存';
+ $('kind').value=x?.kind||kind;$('date').value=x?.date||today();$('description').value=x?.description||'';
+ $('source').value=x?.source||'';$('amount').value=x?.amount??'';$('fee').value=x?.fee??0;
+ $('payment').value=x?.payment||'pending';$('memo').value=x?.memo||'';$('formError').classList.add('hidden');$('formError').textContent='';toggleKind();updateSuggestions();$('entryDialog').showModal();$('description').focus();
+}
+function updateEntryKindChoices(){
+ const kind=$('kind').value==='expense'?'expense':'sale';
+ document.querySelectorAll('[data-kind-choice]').forEach(button=>{const active=button.dataset.kindChoice===kind;button.setAttribute('aria-pressed',String(active));});
+}
+function updatePaymentChoices(){
+ const payment=$('payment').value==='paid'?'paid':'pending';
+ document.querySelectorAll('[data-payment-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.paymentChoice===payment)));
+}
+function updateEntryPreview(){
+ const sale=$('kind').value==='sale',amountRaw=$('amount').value,feeRaw=$('fee').value;
+ const amount=Number(amountRaw),fee=Number(feeRaw||0),validAmount=amountRaw!==''&&Number.isSafeInteger(amount)&&amount>0,validFee=feeRaw!==''&&Number.isSafeInteger(fee)&&fee>=0;
+ $('previewStatus').dataset.kind=sale?'sale':'expense';$('previewStatus').dataset.payment=$('payment').value;
+ $('previewStatus').textContent=sale?($('payment').value==='paid'?'入金済み':'未入金'):'経費';
+ $('previewAmountLabel').textContent=sale?'売上金額':'経費金額';
+ $('previewCostLabel').textContent=sale?'手数料':'追加費用';
+ $('previewResultLabel').textContent=sale?'手数料控除後':'差引収益への影響';
+ $('previewAmount').textContent=validAmount?yen(amount):'—';
+ $('previewCost').textContent=sale?(validFee?yen(fee):'—'):'¥0';
+ if(sale){
+  $('previewResult').textContent=validAmount&&validFee?(fee<=amount?yen(amount-fee):'要確認'):'—';
+  $('previewNote').textContent=validAmount&&validFee?(fee>amount?'手数料が売上金額を超えています。金額を確認してください。':`手数料控除後の受取見込額です。入金状況：${$('payment').value==='paid'?'入金済み':'未入金'}。`):'売上金額と手数料を入力すると、手数料控除後の金額を表示します。';
+ }else{
+  $('previewResult').textContent=validAmount?'−'+yen(amount):'—';
+  $('previewNote').textContent=validAmount?'この金額が経費として登録され、差引収益から差し引かれます。':'経費金額を入力すると、差引収益への影響を表示します。';
+ }
+}
+function toggleKind(){const sale=$('kind').value==='sale';document.querySelectorAll('.sale-only').forEach(e=>e.classList.toggle('hidden',!sale));$('amountHelp').textContent=sale?'手数料を差し引く前の売上金額':'経費として計上する金額';$('sourceHelp').textContent='登録済み候補や入力履歴から選ぶか、直接入力できます。';updateSuggestions();updateEntryKindChoices();updatePaymentChoices();updateEntryPreview()}
+function createId(){return window.crypto&&typeof window.crypto.randomUUID==='function'?window.crypto.randomUUID():'sl-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12)}
+function isValidDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;const [y,m,d]=value.split('-').map(Number);const date=new Date(Date.UTC(y,m-1,d));return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d}
+function showFormError(message){$('formError').textContent=message;$('formError').classList.remove('hidden')}
+function installDialogTabLoop(dialog){
+ const focusableSelector='a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+ dialog.addEventListener('keydown',event=>{
+  if(event.key!=='Tab'||!dialog.open)return;
+  const focusable=[...dialog.querySelectorAll(focusableSelector)].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).display!=='none');
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1],active=document.activeElement;
+  if(event.shiftKey&&(active===first||!dialog.contains(active))){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&(active===last||!dialog.contains(active))){event.preventDefault();first.focus();}
+ });
+}
+installDialogTabLoop($('entryDialog'));
+installDialogTabLoop($('categoryDialog'));
+function chooseSourceCandidate(value){
+ $('source').value=String(value||'').slice(0,40);
+ closeSourceCandidates();
+ $('source').focus();
+}
+function moveSourceCandidateActive(delta){
+ const options=[...$('sourceCandidateMenu').querySelectorAll('[role="option"]')];
+ if(!options.length)return;
+ sourceCandidateActiveIndex=Math.max(0,Math.min(options.length-1,sourceCandidateActiveIndex+delta));
+ options.forEach((option,index)=>option.setAttribute('aria-selected',String(index===sourceCandidateActiveIndex)));
+ const active=options[sourceCandidateActiveIndex];$('source').setAttribute('aria-activedescendant',active.id);active.scrollIntoView?.({block:'nearest'});
+}
+bindCombo('source');bindCombo('description');
+document.addEventListener('click',event=>{if(!event.target.closest('.source-combobox'))closeAllCombos()});
+$('kind').addEventListener('change',toggleKind);
+document.querySelectorAll('[data-kind-choice]').forEach(button=>button.addEventListener('click',()=>{$('kind').value=button.dataset.kindChoice;toggleKind()}));
+$('payment').addEventListener('change',()=>{updatePaymentChoices();updateEntryPreview()});
+document.querySelectorAll('[data-payment-choice]').forEach(button=>button.addEventListener('click',()=>{$('payment').value=button.dataset.paymentChoice;updatePaymentChoices();updateEntryPreview()}));
+['amount','fee'].forEach(id=>$(id).addEventListener('input',updateEntryPreview));
+$('manageCategories').onclick=()=>{for(const id of ['newIncomeCategory','newExpenseCategory','newSaleDescription','newExpenseDescription'])$(id).value='';renderCategoryLists();$('categoryDialog').showModal()};
+$('closeCategoryDialog').onclick=()=>$('categoryDialog').close();
+for(const config of categoryListConfigs){$(config.button).onclick=()=>addCandidate(config.key);$(config.input).addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addCandidate(config.key)}})}
+$('firstAdd').onclick=()=>openEntry(null,'sale');$('firstRestore').onclick=()=>{if(assertNoConcurrentChange())$('importJson').click()};$('backupNow').onclick=()=>$('exportJson').click();
+['addSale','quickSale'].forEach(id=>$(id).addEventListener('click',()=>openEntry(null,'sale')));
+$('quickExpense').addEventListener('click',()=>openEntry(null,'expense'));
+$('closeDialog').onclick=$('cancelDialog').onclick=()=>$('entryDialog').close();
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();$('formError').classList.add('hidden');const amount=Number($('amount').value),fee=Number($('fee').value||0),kind=$('kind').value,date=$('date').value,description=$('description').value.trim();
+ if(!isValidDate(date)){showFormError('実在する日付を入力してください。');$('date').focus();return}
+ const descriptionFieldLabel=$('descriptionLabel').textContent||'取引内容';if(!description){showFormError(`${descriptionFieldLabel}を入力してください。`);$('description').focus();return}
+ if(description.length>80){showFormError(`${descriptionFieldLabel}は80文字以内で入力してください。`);$('description').focus();return}
+ if(!Number.isSafeInteger(amount)||amount<=0){showFormError('金額は1円以上の整数で入力してください。');$('amount').focus();return}
+ if(!Number.isSafeInteger(fee)||fee<0){showFormError('手数料は0円以上の整数で入力してください。');$('fee').focus();return}
+ if(kind==='sale'&&fee>amount){showFormError('手数料が売上金額を超えています。金額を確認してください。');$('fee').focus();return}
+ const obj={id:editingId||createId(),kind,date,description,source:$('source').value.trim().slice(0,40),amount,fee:kind==='sale'?fee:0,payment:kind==='sale'&&$('payment').value==='paid'?'paid':'pending',memo:$('memo').value.trim().slice(0,300)};
+ const nextEntries=editingId?entries.map(x=>x.id===editingId?obj:x):[...entries,obj];
+ if(editingId&&!entries.some(x=>x.id===editingId)){showFormError('編集対象の取引が見つかりません。取引一覧を更新してから再度お試しください。');return}
+ if(save(nextEntries,editingId?transactionPage:1,monthOf(obj.date),obj))$('entryDialog').close();
+});
+window.addEventListener('storage',event=>{
+ if(event.key===KEY||event.key===CATEGORY_KEY||event.key===RESTORE_JOURNAL_KEY||event.key===null)markConcurrentChange();
+});
+$('reloadAfterConflict').addEventListener('click',()=>window.location.reload());
+refreshMonthOptions();refreshYearOptions();$('yearFilter').addEventListener('change',()=>renderAnnual());$('sourceTrendFilter').addEventListener('change',()=>renderAnnualSources($('yearFilter').value||yearNow()));$('monthFilter').addEventListener('change',()=>{transactionPage=1;render()});$('typeFilter').addEventListener('change',()=>{if($('typeFilter').value==='expense')$('paymentFilter').value='all';transactionPage=1;render()});$('paymentFilter').addEventListener('change',()=>{transactionPage=1;render()});$('sortFilter').addEventListener('change',()=>{transactionPage=1;render()});let searchRenderTimer=null;$('searchFilter').addEventListener('input',()=>{transactionPage=1;if(searchRenderTimer!==null)clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(()=>{searchRenderTimer=null;render()},120)});$('prevPage').addEventListener('click',()=>{if(transactionPage>1){transactionPage--;renderTransactions()}});$('nextPage').addEventListener('click',()=>{transactionPage++;renderTransactions()});$('clearFilters').addEventListener('click',()=>{$('searchFilter').value='';$('monthFilter').value=monthNow();$('typeFilter').value='all';$('paymentFilter').value='all';$('sortFilter').value='date-desc';$('historyFilterPanel').open=false;transactionPage=1;render()});
+function csvCell(value,protectFormula=false){let text=String(value??'');if(protectFormula&&/^[\s\uFEFF]*[=+\-@]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
+$('exportCsv').onclick=()=>{if(!assertNoConcurrentChange())return;if(storageWriteBlocked){alert('保存データの読み取りに問題があるため、通常のCSV出力を停止しています。先に読み取り元データを保存してください。');return}const rows=[['日付','区分','内容','収入源・カテゴリ','金額','手数料','入金状況','メモ'],...entries.map(x=>[x.date,x.kind==='sale'?'売上':'経費',x.description,x.source||'',x.amount,x.fee||0,x.kind==='sale'?(x.payment==='paid'?'入金済み':'未入金'):'対象外',x.memo||''])];const csv='\ufeff'+rows.map((r,i)=>r.map((v,j)=>csvCell(v,i>0&&[2,3,7].includes(j))).join(',')).join('\r\n');download('shigoto-shushi-note-'+today()+'.csv',csv,'text/csv;charset=utf-8')};
+$('exportJson').onclick=()=>{if(!assertNoConcurrentChange())return;if(storageWriteBlocked||categoryWriteBlocked){alert('取引データまたはカテゴリ設定に読み取れない項目があるため、通常のJSONバックアップを停止しています。先に読み取り元データを保存し、正常なバックアップから復元してください。');return}const exportedAt=new Date().toISOString();download('shigoto-shushi-note-backup-'+today()+'.json',JSON.stringify({format:'solo-ledger',version:2,exportedAt,entries,categories},null,2),'application/json');try{localStorage.setItem(LAST_BACKUP_KEY,exportedAt)}catch{}renderBackupStatus()};
+$('importJson').onclick=()=>$('fileInput').click();
+$('downloadRecovery').onclick=()=>{if(!recoveryAvailable)return;download('shigoto-shushi-note-transaction-recovery-'+today()+'.txt',recoveryRaw,'text/plain;charset=utf-8')};
+$('downloadCategoryRecovery').onclick=()=>{if(!categoryRecoveryAvailable)return;download('shigoto-shushi-note-category-recovery-'+today()+'.txt',categoryRecoveryRaw,'text/plain;charset=utf-8')};
+function getBackupFileSizeError(file){
+ if(!file||!Number.isSafeInteger(file.size)||file.size<0)return 'invalid-backup-file-size';
+ if(file.size>MAX_BACKUP_FILE_BYTES)return 'backup-file-too-large';
+ return '';
+}
+$('fileInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+ const sizeError=getBackupFileSizeError(f);if(sizeError)throw Object.assign(new Error(sizeError),{code:sizeError});
+ const data=JSON.parse(await f.text()),arr=getBackupEntries(data);
+ if(categoryWriteBlocked&&!backupIncludesCategories(data))throw Object.assign(new Error('category-recovery-required'),{code:'category-recovery-required'});
+ if(!arr.every(isValidStoredEntry))throw Error('invalid entries');
+ const usedIds=new Set(),restored=arr.map(x=>normalizeEntry(x,usedIds));
+ if(!hasSafeFinancialTotals(restored))throw Object.assign(new Error('unsafe financial totals'),{code:'unsafe-financial-total'});
+ let restoredCategories=null;if(backupIncludesCategories(data)){if(!isValidCategoryData(data.categories))throw Error('invalid categories');restoredCategories=normalizeCategories(data.categories)}
+ const idRepairs=countRestoreIdRepairs(arr);
+ if(!confirm(buildRestoreConfirmation(entries,restored,restoredCategories,categories,Array.isArray(data)?'':data.exportedAt,idRepairs)))return;
+ if(persistRestore(restored,restoredCategories))alert('バックアップを復元しました。');
+ }catch(error){if(error?.code==='backup-file-too-large')alert('バックアップファイルが大きすぎます。10 MiB以下のJSONファイルを選択してください。ファイルの内容は読み込んでいません。');else if(error?.code==='invalid-backup-file-size')alert('バックアップファイルのサイズを確認できませんでした。通常のJSONファイルを選択してください。');else if(error?.code==='category-recovery-required')alert('現在のカテゴリ設定を読み取れないため、カテゴリ情報を含まない旧形式バックアップは復元できません。カテゴリ情報を含む正常なしごと収支ノート JSONバックアップを選択してください。');else if(error?.code==='unsafe-financial-total')alert('バックアップの売上・手数料・経費または手数料と経費の合算が安全に計算できる整数範囲を超えています。データを変更せず、復元を中止しました。');else alert('ファイルを読み込めませんでした。しごと収支ノートの対応形式（format: solo-ledger / version: 1または2、または旧形式）か、取引・カテゴリの各項目を確認してください。未対応の形式・バージョンはデータ保護のため復元しません。')}finally{e.target.value=''}};
+function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function estimateStorageUsage(storage){
+ // localStorage quota is browser-dependent and is not exposed directly.
+ // This reports a UTF-16-based approximation only; it never writes or deletes data.
+ const appKeys=new Set([KEY,CATEGORY_KEY,LAST_BACKUP_KEY,RESTORE_JOURNAL_KEY]);
+ let totalBytes=0,appBytes=0,keyCount=0;
+ for(let i=0;i<storage.length;i++){
+  const key=storage.key(i);
+  if(key===null)continue;
+  const value=storage.getItem(key)??'';
+  const bytes=(String(key).length+String(value).length)*2;
+  totalBytes+=bytes;keyCount++;
+  if(appKeys.has(key))appBytes+=bytes;
+ }
+ const oldEntries=storage.getItem(KEY),oldCategories=storage.getItem(CATEGORY_KEY);
+ const journalValue=JSON.stringify({format:'solo-ledger-restore-journal',version:1,oldEntries,oldCategories});
+ const restoreJournalBytes=(RESTORE_JOURNAL_KEY.length+journalValue.length)*2;
+ return {keyCount,totalBytes,appBytes,restoreJournalBytes,projectedRestoreBytes:totalBytes+restoreJournalBytes};
+}
+function formatStorageBytes(bytes){
+ if(bytes<1024)return `${bytes.toLocaleString('ja-JP')} B`;
+ if(bytes<1024*1024)return `${(bytes/1024).toFixed(1)} KiB`;
+ return `${(bytes/(1024*1024)).toFixed(2)} MiB`;
+}
+function getBrowserRuntimeSummary(){
+ const nav=typeof navigator!=='undefined'?navigator:null;
+ const userAgent=typeof nav?.userAgent==='string'?nav.userAgent:'';
+ const brands=Array.isArray(nav?.userAgentData?.brands)?nav.userAgentData.brands:[];
+ const brandMatchers=[['Microsoft Edge',/Microsoft Edge/i],['Opera',/Opera/i],['Google Chrome',/Google Chrome/i],['Chromium',/^Chromium$/i]];
+ for(const [name,pattern] of brandMatchers){
+  const brand=brands.find(item=>pattern.test(String(item?.brand||'')));
+  if(brand){const match=String(brand.version||'').match(/^(\d+)/);return {name,majorVersion:match?match[1]:null}}
+ }
+ const patterns=[
+  ['Microsoft Edge',/Edg(?:A|iOS)?\/(\d+)/],
+  ['Opera',/(?:OPR|Opera)\/(\d+)/],
+  ['Firefox',/Firefox\/(\d+)/],
+  ['Chromium',/Chromium\/(\d+)/],
+  ['Google Chrome',/(?:Chrome|CriOS)\/(\d+)/],
+  ['Safari',/Version\/(\d+)(?:\.\d+)*.*Safari\//]
+ ];
+ for(const [name,pattern] of patterns){const match=userAgent.match(pattern);if(match)return {name,majorVersion:match[1]}}
+ return {name:'不明',majorVersion:null};
+}
+function summarizeStorageEstimate(estimate){
+ if(!estimate||typeof estimate!=='object')return null;
+ const usage=Number.isFinite(estimate.usage)&&estimate.usage>=0?Math.floor(estimate.usage):null;
+ const quota=Number.isFinite(estimate.quota)&&estimate.quota>=0?Math.floor(estimate.quota):null;
+ if(usage===null&&quota===null)return null;
+ return {usage,quota,available:usage!==null&&quota!==null?Math.max(0,quota-usage):null};
+}
+async function runStorageHealthCheck(){
+ const checks=[];
+ const add=(id,label,status,detail)=>checks.push({id,label,status,detail});
+ const browserSummary=getBrowserRuntimeSummary();
+ const secureContext=typeof isSecureContext==='boolean'?isSecureContext:null;
+ add('browser','ブラウザ環境','info',`${browserSummary.name}${browserSummary.majorVersion?' '+browserSummary.majorVersion:''}。セキュアコンテキスト：${secureContext===null?'不明':secureContext?'はい':'いいえ'}。完全なUser-AgentやページURLは記録しません。`);
+ let storageEstimate=null;
+ // Probe only a random, temporary key. Never overwrite しごと収支ノート's real keys.
+ const probeKey='__solo_ledger_health_probe__'+createId();
+ let probeWritten=false,probeRead=false,probeRemoved=false;
+ try{localStorage.setItem(probeKey,'ok');probeWritten=true;probeRead=localStorage.getItem(probeKey)==='ok';}
+ catch(error){add('storage','ブラウザ保存領域の読み書き','fail','一時データを書き込めませんでした。ブラウザ設定・プライベートモード・保存領域の状態を確認してください。');}
+ finally{try{localStorage.removeItem(probeKey);probeRemoved=localStorage.getItem(probeKey)===null}catch{probeRemoved=false}}
+ if(probeWritten){if(probeRead&&probeRemoved)add('storage','ブラウザ保存領域の読み書き','pass','一時キーの書き込み・読み戻し・削除ができました。大きなデータの保存容量や、ブラウザ終了後の保持までは保証しません。');else add('storage','ブラウザ保存領域の読み書き','fail','一時キーの読み戻しまたは削除を確認できませんでした。')}
+ try{
+  if(typeof navigator!=='undefined'&&navigator.storage&&typeof navigator.storage.estimate==='function'){
+   storageEstimate=summarizeStorageEstimate(await navigator.storage.estimate());
+   if(storageEstimate){
+    const usageText=storageEstimate.usage===null?'不明':formatStorageBytes(storageEstimate.usage);
+    const quotaText=storageEstimate.quota===null?'不明':formatStorageBytes(storageEstimate.quota);
+    const availableText=storageEstimate.available===null?'不明':formatStorageBytes(storageEstimate.available);
+    add('origin-storage-estimate','オリジン保存領域の概算','info',`使用量 ${usageText}／推定上限 ${quotaText}／推定残量 ${availableText}。ブラウザが示すオリジン全体の概算であり、localStorage単独の容量・空き容量ではありません。`);
+   }else add('origin-storage-estimate','オリジン保存領域の概算','warn','ブラウザから有効な使用量・上限値を取得できませんでした。');
+  }else add('origin-storage-estimate','オリジン保存領域の概算','info','このブラウザではStorageManager.estimate()を利用できません。');
+ }catch(error){add('origin-storage-estimate','オリジン保存領域の概算','warn','ブラウザから保存領域の概算を取得できませんでした。localStorageの一時書き込み検査とは別の機能です。')}
+ // Report current storage footprint and the extra journal copy that a restore
+ // would need. The browser does not expose a reliable localStorage quota.
+ try{
+  const usage=estimateStorageUsage(localStorage),cautionBytes=2*1024*1024;
+  const status=usage.projectedRestoreBytes>=cautionBytes?'warn':'info';
+  add('storage-size','保存データ量と復元時の追加容量',status,
+   `保存領域全体 ${formatStorageBytes(usage.totalBytes)}（${usage.keyCount}キー）、しごと収支ノート管理分 ${formatStorageBytes(usage.appBytes)}。復元ジャーナルには追加で約 ${formatStorageBytes(usage.restoreJournalBytes)} が必要です。復元時の概算合計 ${formatStorageBytes(usage.projectedRestoreBytes)}。${status==='warn'?'このアプリの注意目安（2 MiB）を超えています。JSONバックアップを保存し、不要なデータを整理してください。':'容量の注意目安未満です。'}ブラウザの実際の保存上限とは一致せず、空き容量を保証するものではありません。`);
+ }catch(error){add('storage-size','保存データ量と復元時の追加容量','warn','保存領域の使用量を読み取れませんでした。ブラウザの保存状態を確認してください。')}
+ // Verify that the current in-memory view still matches the data read at startup.
+ try{
+  const pendingJournal=localStorage.getItem(RESTORE_JOURNAL_KEY);
+  if(pendingJournal!==null){markConcurrentChange();add('restore-journal','復元処理の状態','fail','別のタブでバックアップ復元処理が進行中、または未回復の記録があります。再読み込みして確認してください。')}
+  else add('restore-journal','復元処理の状態','pass','未回復の復元処理記録はありません。');
+  const raw=localStorage.getItem(KEY);
+  if(raw!==lastKnownEntriesRaw){markConcurrentChange();add('entries','取引データの整合性','fail','読み込み後に保存内容が変わっています。最新データを再読み込みしてください。')}
+  else if(storageWriteBlocked)add('entries','取引データの整合性','fail','読み取れない取引データがあるため、保護モード中です。原本を保存してから正常なバックアップで復元してください。');
+  else{const parsed=raw===null?[]:JSON.parse(raw);if(!Array.isArray(parsed)||!parsed.every(isValidStoredEntry)||!hasSafeFinancialTotals(parsed)||parsed.length!==entries.length)throw new Error('invalid');add('entries','取引データの整合性','pass',`${parsed.length}件の保存データを読み取り、形式と合計額の安全性を確認しました。取引の内容・金額は診断レポートに含めません。`)}
+ }catch{add('entries','取引データの整合性','fail','保存データの形式を確認できませんでした。元データを上書きしないでください。')}
+ try{
+  const raw=localStorage.getItem(CATEGORY_KEY);
+  if(raw!==lastKnownCategoriesRaw){markConcurrentChange();add('categories','カテゴリ設定の整合性','fail','読み込み後にカテゴリ設定が変わっています。最新データを再読み込みしてください。')}
+  else if(categoryWriteBlocked)add('categories','カテゴリ設定の整合性','fail','カテゴリ設定が保護モード中です。原本を保存し、カテゴリ情報を含む正常なバックアップで復元してください。');
+  else{const parsed=raw===null?{sale:[],expense:[]}:JSON.parse(raw);if(!isValidCategoryData(parsed))throw new Error('invalid');add('categories','カテゴリ設定の整合性','pass',`収入源候補 ${categories.sale.length}件、経費カテゴリ候補 ${categories.expense.length}件、売上内容候補 ${categories.saleDescriptions.length}件、支出内容候補 ${categories.expenseDescriptions.length}件。候補名は診断レポートに含めません。`)}
+ }catch{add('categories','カテゴリ設定の整合性','fail','カテゴリ設定の形式を確認できませんでした。元データを上書きしないでください。')}
+ if(concurrentChangeBlocked)add('conflict','複数タブの更新状態','fail','別タブでの更新を検知しています。最新データを再読み込みしてください。');
+ else add('conflict','複数タブの更新状態','pass','現在までに別タブからの更新通知は検知されていません。ほぼ同時の編集を完全に防ぐものではありません。');
+ try{
+  if(storageWriteBlocked||categoryWriteBlocked)throw new Error('protected');
+  const snapshot={format:'solo-ledger',version:2,exportedAt:new Date().toISOString(),entries,categories};
+  const roundTrip=JSON.parse(JSON.stringify(snapshot));
+  if(roundTrip.format!=='solo-ledger'||roundTrip.version!==2||!Array.isArray(getBackupEntries(roundTrip))||!getBackupEntries(roundTrip).every(isValidStoredEntry)||!hasSafeFinancialTotals(roundTrip.entries)||!isValidCategoryData(roundTrip.categories))throw new Error('invalid');
+  add('backup','JSONバックアップ形式','pass',`現在のデータ（取引 ${entries.length}件）のJSON化と読み戻しを確認しました。実際のダウンロード保存完了は別途確認が必要です。`);
+ }catch{add('backup','JSONバックアップ形式','fail','現在のデータを正常なJSONバックアップ形式にできません。データ保護の警告を確認してください。')}
+ const fileMode=location.protocol==='file:';
+ add('location','保存領域の種類','info',getStorageLocationDescription(location.protocol));
+ let backupAt=null;try{backupAt=localStorage.getItem(LAST_BACKUP_KEY)}catch{}
+ if(backupAt&& !Number.isNaN(new Date(backupAt).getTime()))add('backup-date','バックアップ出力操作日時','info',`記録日時：${new Date(backupAt).toLocaleString('ja-JP')}。この日時はファイルが実際に保存された証明ではありません。ダウンロード一覧も確認してください。`);
+ else add('backup-date','バックアップ出力操作日時','warn','出力操作日時がありません。JSONバックアップを作成し、ダウンロード一覧でファイルを確認してください。');
+ const fails=checks.filter(x=>x.status==='fail').length,warns=checks.filter(x=>x.status==='warn').length;
+ $('healthSummary').textContent=fails?`確認が必要な項目が ${fails}件あります。下の結果を確認し、必要な場合はデータ原本を保存してください。`:warns?`基本チェックは完了しました。注意事項 ${warns}件を確認してください。`:'基本チェックが完了しました。ブラウザ終了後の保持やファイルの実保存は、手動手順でも確認してください。';
+ const results=$('healthResults');results.textContent='';
+ const statusLabels={pass:'PASS',fail:'要確認',warn:'注意',info:'情報'};
+ checks.forEach(item=>{const card=document.createElement('div');card.className='health-check-item';card.dataset.status=item.status;const title=document.createElement('strong');title.textContent=`${statusLabels[item.status]} · ${item.label}`;const detail=document.createElement('small');detail.textContent=item.detail;card.append(title,detail);results.appendChild(card)});
+ lastHealthReport={version:APP_VERSION,checkedAt:new Date().toISOString(),protocol:location.protocol,browser:browserSummary,secureContext,storageEstimate,entryCount:entries.length,saleCategoryCount:categories.sale.length,expenseCategoryCount:categories.expense.length,saleDescriptionCount:categories.saleDescriptions.length,expenseDescriptionCount:categories.expenseDescriptions.length,checks:checks.map(({id,label,status,detail})=>({id,label,status,detail})),containsTransactionDetails:false};
+ $('downloadHealthReport').disabled=false;
+ return lastHealthReport;
+}
+function exportHealthReport(){
+ if(!lastHealthReport){alert('先に「状態を確認」を実行してください。');return}
+ const browser=lastHealthReport.browser||{name:'不明',majorVersion:null};
+ const estimate=lastHealthReport.storageEstimate;
+ const estimateText=estimate?`使用量 ${estimate.usage===null?'不明':formatStorageBytes(estimate.usage)}／推定上限 ${estimate.quota===null?'不明':formatStorageBytes(estimate.quota)}／推定残量 ${estimate.available===null?'不明':formatStorageBytes(estimate.available)}（オリジン全体の概算。localStorage単独ではありません）`:'取得できませんでした';
+ const report=['しごと収支ノート データ診断レポート',`アプリバージョン：${lastHealthReport.version}`,`確認日時：${new Date(lastHealthReport.checkedAt).toLocaleString('ja-JP')}`,`ブラウザ：${browser.name}${browser.majorVersion?' '+browser.majorVersion:''}`,`セキュアコンテキスト：${lastHealthReport.secureContext===null?'不明':lastHealthReport.secureContext?'はい':'いいえ'}`,`保存領域の種類：${lastHealthReport.protocol}`,`オリジン保存領域の概算：${estimateText}`,`取引件数：${lastHealthReport.entryCount}`,`収入源候補数：${lastHealthReport.saleCategoryCount}`,`経費カテゴリ候補数：${lastHealthReport.expenseCategoryCount}`,`売上内容候補数：${lastHealthReport.saleDescriptionCount}`,`支出内容候補数：${lastHealthReport.expenseDescriptionCount}`,'','診断結果：',...lastHealthReport.checks.map(x=>`[${x.status.toUpperCase()}] ${x.label}：${x.detail}`),'','プライバシー：このレポートに取引内容・カテゴリ名・金額・取引ID・完全なUser-Agent・ページURLは含まれていません。','注意：診断は現在の保存領域とJSON形式を確認するもので、ブラウザを閉じた後の永続性やバックアップファイルの実保存を証明するものではありません。'].join('\n');
+ download('shigoto-shushi-note-diagnostic-'+today()+'.txt',report,'text/plain;charset=utf-8');
+}
+$('runHealthCheck').addEventListener('click',runStorageHealthCheck);
+$('downloadHealthReport').addEventListener('click',exportHealthReport);
+
+updateSuggestions();renderCategoryLists();render();
+</script>
+</body>
+</html>
