@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#f6f7f4">
 <meta name="description" content="しごと収支ノートは、売上・手数料・経費・入金状況をブラウザ内で管理できる無料の収支管理ツールです。アカウント登録不要。JSONバックアップに対応。">
 <title>しごと収支ノート v1.1.31 | 無料のローカル収支管理</title>
+<link rel="icon" type="image/svg+xml" href="./brand-symbol.svg?v=1">
 <style>
 :root{--bg:#f5f6f3;--panel:#fff;--ink:#202720;--muted:#758075;--line:#e6eae3;--accent:#315d48;--accent2:#e8f0e9;--red:#b84e43;--amber:#9a6b25;--shadow:0 8px 28px rgba(32,39,32,.055)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 button,input,select,textarea{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #315d48;outline-offset:2px}.shell{max-width:1160px;margin:auto;padding:28px 22px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand strong{display:block;font-size:18px;letter-spacing:-.4px}.brand small{color:var(--muted);font-size:12px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:12px;background:transparent;display:grid;place-items:center;overflow:hidden}.mark img{display:block;width:100%;height:100%;object-fit:contain}.brand strong{display:block;font-size:18px;letter-spacing:-.4px}.brand small{color:var(--muted);font-size:12px}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:white;color:var(--ink);padding:9px 13px;border-radius:9px;font-weight:650;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.danger{color:var(--red)}.btn:hover{filter:brightness(.97)}
 h1{font-size:27px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted);margin:0 0 23px;font-size:14px}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:20px}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}.metric{padding:17px 18px}.metric .label{font-size:12px;color:var(--muted);font-weight:650}.metric .value{font-size:25px;font-weight:750;letter-spacing:-.8px;margin-top:7px}.metric .hint{font-size:11px;color:var(--muted);margin-top:3px}
@@ -118,7 +119,7 @@ dialog{border:0;border-radius:16px;padding:0;width:min(540px,calc(100% - 28px));
 <body>
 <div class="shell">
 <header>
-  <div class="brand"><div class="mark">仕</div><div><strong>しごと収支ノート</strong><small>個人の仕事を、ひとつの台帳に。</small></div></div>
+  <div class="brand"><div class="mark" aria-hidden="true"><img src="./brand-symbol.svg" alt=""></div><div><strong>しごと収支ノート</strong><small>個人の仕事を、ひとつの台帳に。</small></div></div>
   <div class="header-actions">
     <button class="btn" id="exportCsv" title="表計算ソフト向けの出力です。しごと収支ノートへの復元にはJSONバックアップを使用してください。">CSV出力</button>
     <button class="btn" id="exportJson">バックアップ</button>
