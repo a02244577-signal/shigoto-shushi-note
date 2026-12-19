@@ -8,20 +8,33 @@
 <title>プライバシーとデータの取り扱い | しごと収支ノート</title>
 <style>
 :root{--bg:#f5f7f3;--paper:#fff;--ink:#202a22;--muted:#68766a;--line:#e2e9e1;--green:#315d48;--pale:#eaf2e9}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--green)}.wrap{width:min(100% - 32px,860px);margin:auto}header{padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.mark{display:grid;place-items:center;width:40px;height:40px;background:var(--green);color:#fff;border-radius:12px;font-weight:850}.brand strong{display:block;font-size:17px}.brand small{display:block;color:var(--muted);font-size:11px}main{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,42px);margin:12px 0 30px}h1{font-size:clamp(25px,4vw,34px);line-height:1.3;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 25px}h2{font-size:19px;margin:28px 0 8px}h3{font-size:15px;margin:18px 0 5px}p,li{overflow-wrap:anywhere}li{margin:5px 0}.note{background:var(--pale);border-radius:12px;padding:14px 16px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:13px}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}footer{padding:0 0 30px;text-align:center;color:var(--muted);font-size:11px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:var(--green);overflow-wrap:anywhere}.wrap{width:min(100% - 32px,860px);margin:auto}header{padding:22px 0}.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.mark{display:grid;place-items:center;width:40px;height:40px;background:var(--green);color:#fff;border-radius:12px;font-weight:850}.brand strong{display:block;font-size:17px}.brand small{display:block;color:var(--muted);font-size:11px}main{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,5vw,42px);margin:12px 0 30px}h1{font-size:clamp(25px,4vw,34px);line-height:1.3;margin:0 0 8px}.lead{color:var(--muted);margin:0 0 25px}h2{font-size:19px;margin:28px 0 8px}h3{font-size:15px;margin:18px 0 5px}p,li{overflow-wrap:anywhere}li{margin:5px 0}.note{background:var(--pale);border-radius:12px;padding:14px 16px;margin:18px 0}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;border-radius:10px;border:1px solid var(--line);text-decoration:none;font-weight:700;font-size:13px}.btn.primary{background:var(--green);border-color:var(--green);color:#fff}footer{padding:0 0 30px;text-align:center;color:var(--muted);font-size:11px}
 </style>
 </head>
 <body><div class="wrap"><header><a class="brand" href="./index.html"><span class="mark">仕</span><span><strong>しごと収支ノート</strong><small>無料版 · v1.1.31</small></span></a></header><main><h1>プライバシーとデータの取り扱い</h1>
-<p class="lead">しごと収支ノート v1.1.31 無料版 · 最終更新 2026年12月18日</p>
-<h2>アプリ内のデータ保存</h2>
-<p>取引・カテゴリ・入力候補は、利用中のブラウザの <code>localStorage</code> に保存されます。アカウント登録は不要で、アプリ本体にクラウド同期機能はありません。</p>
-<p>公開準備時に確認した配布HTMLには、取引内容を外部API・解析サービス・広告サービス等へ送る通信処理、外部スクリプト、外部フォントの読み込みは含まれていません。</p>
-<h2>保存データの保護</h2>
-<p>データはブラウザ内に保存されますが、アプリ独自の暗号化やパスワード保護はありません。同じ端末・ブラウザプロファイルを利用できる人からデータを見られる可能性があります。</p>
-<p>ブラウザの閲覧データ削除、プロファイル変更、HTMLファイルの移動・改名、別ブラウザへの切り替えなどにより、既存データが見つからなくなる場合があります。定期的にJSONバックアップを保存し、安全な場所に保管してください。バックアップJSONには取引・カテゴリ情報が含まれます。</p>
-<h2>公開サイトのアクセス情報</h2>
-<p>しごと収支ノート本体は取引データをホスティングサーバーへ送信しません。ただし、WebサイトからHTMLを配布する場合、ホスティング事業者はページ配信に伴う通常のアクセス情報（アクセス時刻、IPアドレス、ブラウザ情報など）を記録する場合があります。これはアプリ内の取引データ保存とは別の取り扱いです。公開先ホスティング事業者のプライバシー説明も確認してください。</p>
-<h2>入力を避ける情報</h2>
-<p>顧客の氏名・住所・電話番号・メールアドレス、口座情報、認証情報など、帳簿管理に不要な個人情報・機密情報は入力しないでください。</p>
-<h2>CSV・JSONファイル</h2>
-<p>CSVおよびJSONは、利用者がボタンを押したときにブラウザからダウンロードされます。ファイルの保管・共有・削除は利用者自身で管理してください。</p><div class="actions"><a class="btn" href="./index.html">トップページへ</a><a class="btn primary" href="./shigoto-shushi-note-v1.1.31.html">しごと収支ノートを使う</a></div></main><footer>しごと収支ノート · 無料版 · v1.1.31</footer></div></body></html>
+<p class="lead">しごと収支ノート v1.1.31 無料版 · 最終更新 2026年12月19日</p>
+<h2>1. この説明の対象</h2>
+<p>この説明は、しごと収支ノートのアプリ本体と、GitHub Pagesで公開している配布サイトを区別して説明します。アプリ内の取引データの扱いと、ウェブサイトを配信するGitHub側のアクセス情報の扱いは別です。</p>
+<h2>2. アプリ内で扱うデータと保存先</h2>
+<p>アプリは、利用者が入力した取引日、取引区分、取引内容、収入源・カテゴリ、金額、手数料、入金状況、メモ等の取引情報と、収入源・経費カテゴリ・売上内容候補・支出内容候補を、利用中のブラウザの <code>localStorage</code> に保存します。保存領域はWebサイトのオリジン（プロトコル・ホスト名・ポート番号）ごとに分かれ、ブラウザプロファイルや端末をまたいだ自動同期はありません。</p>
+<p>アカウント登録やログインは不要です。アプリ本体に取引データを受け取るサーバー、クラウド同期機能、銀行口座・決済サービス等との自動連携はありません。</p>
+<h2>3. アプリ本体からの外部送信</h2>
+<p>2026年12月19日に公開中の v1.1.31 配布HTMLを確認した範囲では、取引データを外部API、解析サービス、広告サービス等へ送信する通信処理、外部JavaScript、外部スタイルシート、外部フォントの読み込みは含まれていません。アプリ本体から取引データをGitHubリポジトリへ書き込む処理もありません。</p>
+<p>ただし、この記述は確認した v1.1.31 の配布HTMLについてのものです。将来のバージョンで機能や通信方法が変わる場合は、実際の更新内容とその時点の説明を確認してください。</p>
+<h2>4. GitHub Pagesによるサイト配信とアクセス情報</h2>
+<div class="note">GitHub公式のGitHub Pages説明によると、GitHub Pagesサイトへの訪問者のIPアドレスは、訪問者がGitHubにサインインしているかどうかにかかわらず、セキュリティ目的で記録・保存されます。</div>
+<p>また、GitHubのプライバシー説明では、GitHubサービスの利用に伴うIPアドレス、端末・セッション情報、リクエスト日時、ウェブサイトの利用状況等の取り扱いが説明されています。これらはアプリ内の取引データ保存とは別に、ホスティング事業者であるGitHubが取り扱う情報です。運営者はGitHub側のアクセスログの内容、保存期間、削除を管理できません。</p>
+<ul><li><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages" target="_blank" rel="noopener noreferrer">GitHub Pagesについて（データ収集の説明）</a></li><li><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub General Privacy Statement</a></li></ul>
+<p>GitHubリポジトリとPagesサイトは公開されています。アプリを通常利用するだけで取引データがリポジトリへ送られることはありませんが、利用者がJSON・CSV・診断レポート等を手動で公開リポジトリや公開フォルダへアップロードすると、第三者に閲覧される可能性があります。これらのファイルを公開場所へアップロードしないでください。</p>
+<h2>5. 保存データとバックアップの保護</h2>
+<p>アプリは、取引データを独自に暗号化したり、パスワードで保護したりしません。同じ端末・ブラウザプロファイルを利用できる人や、その保存領域へアクセスできる人からデータを見られる可能性があります。共有端末では使用を避けるか、端末とブラウザプロファイル自体を適切に保護してください。</p>
+<p>ブラウザのサイトデータ削除、プロファイル削除、ブラウザの設定、プライベートブラウジングの終了、ホスト名・プロトコル・ポートの変更などで、以前のデータが見つからなくなったり消去されたりする場合があります。特にGitHubのユーザー名変更等でPagesのホスト名が変わると、変更前と変更後のURLは別の保存領域になります。移行前にJSONバックアップを保存してください。</p>
+<p>ローカルHTMLファイルを <code>file://</code> で直接開いた場合、localStorageの挙動はブラウザ間で標準化されていません。ファイルの移動・改名等でデータが変わる場合があるため、バックアップを保存してから操作してください。</p>
+<h2>6. ダウンロードされるファイルと診断レポート</h2>
+<p>JSONバックアップには取引とカテゴリ設定が含まれます。CSVには日付、区分、取引内容、収入源・カテゴリ、金額、手数料、入金状況、メモが含まれます。これらは利用者が操作したときにブラウザからダウンロードされ、アプリ本体が自動で外部へ送信することはありません。ファイル自体はアプリ独自の暗号化をしていないため、保存・共有・削除を利用者自身で管理してください。</p>
+<p>任意で出力できるデータ診断レポートには、アプリのバージョン、確認日時、ブラウザの種類とメジャーバージョン、セキュアコンテキストの状態、保存領域の種類と概算使用量、取引件数・カテゴリ候補数、チェック結果が含まれます。取引内容、金額、カテゴリ名、取引ID、完全なUser-Agent、ページURLは含まれません。診断レポートを第三者へ送る場合も、共有前に内容を確認してください。</p>
+<h2>7. 入力を避ける情報</h2>
+<p>顧客の氏名・住所・電話番号・メールアドレス、口座情報、認証情報など、帳簿管理に不要な個人情報・機密情報は入力しないでください。バックアップファイルや診断レポートも、公開リポジトリや不特定多数が閲覧できる場所に置かないでください。</p>
+<h2>8. 説明の更新</h2>
+<p>アプリの保存方法や外部通信の有無、公開サイトの配信方法に変更があった場合は、この説明を更新します。GitHub PagesおよびGitHubサービスでの情報の取り扱いについては、上記のGitHub公式説明が適用されます。</p>
+<div class="actions"><a class="btn" href="./index.html">トップページへ</a><a class="btn primary" href="./shigoto-shushi-note-v1.1.31.html">しごと収支ノートを使う</a><a class="btn" href="./guide.html">使い方・注意事項</a></div></main><footer>しごと収支ノート · 無料版 · v1.1.31</footer></div></body></html>
